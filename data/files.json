@@ -1,0 +1,24 @@
+{
+ "library.db": {
+  "size": 15953920,
+  "packed": 5051957,
+  "parts": [
+   "library.db.gz.1"
+  ]
+ },
+ "lexicon.db": {
+  "size": 51642368,
+  "packed": 33727509,
+  "parts": [
+   "lexicon.db.gz.1",
+   "lexicon.db.gz.2"
+  ]
+ },
+ "odycy.npz": {
+  "size": 16024224,
+  "packed": 14864028,
+  "parts": [
+   "odycy.npz.gz.1"
+  ]
+ }
+}
