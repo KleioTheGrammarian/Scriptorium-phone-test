@@ -48,6 +48,7 @@ export function own(state) {
     loaded = true;
     try { const had = await ask('own', { urn: state.urn }); its = { lang: had.lang, verse: had.verse }; title.value = had.title; author.value = had.author; text.value = had.text; look(); } catch (e) { fill(seen, app.trouble(e)); }
   };
+  if (!state.urn && app.passed) { [text.value, app.passed] = [app.passed, '']; look(); }
   again();
   return { title: 'A text of your own', again, page: [app.top(state.urn ? 'Change your text' : 'A text of your own'), !state.urn && el('p.lead', {}, 'Greek or Latin that isn’t in the Library: from a class, a website or a book. Your phone looks up its words.'),
     el('div.field', {}, el('label', { for: 'o-text' }, 'The text'), text, el('div.row', {}, el('button', { type: 'button', onclick: () => file.click() }, 'Open a text file'), file)), seen,

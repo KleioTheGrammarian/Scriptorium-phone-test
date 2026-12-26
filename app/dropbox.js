@@ -1,15 +1,12 @@
-// Dropbox: the folder that keeps your devices in step, there and on the phone. Every device writes only in its own part of it
-// (scriptorium/core/sync.py), so there's nothing to put together here: the others' parts are brought, and the phone's own is sent. Of
-// each part the index goes last, as it names what else must be there.
-//
-// The app may only see a folder of its own in Dropbox, Apps/<its name>. Signing in is Dropbox's own page; what the phone keeps is a
-// key to that folder, which it can give back.
+// Dropbox: the folder that keeps your devices in step (shared.js), kept there. The app may only see a folder of its own, Apps/<its name>.
+// Signing in is Dropbox's own page; what the phone keeps is a key to that folder, which it can give back.
+import { FOLDER, Shared, wrong } from './shared.js';
+
 const WHERE = { www: 'https://www.dropbox.com', api: 'https://api.dropboxapi.com', content: 'https://content.dropboxapi.com' };
-const FOLDER = 'Scriptorium in step', PART = /^([^/]+-[0-9a-f]{8})\/(index\.json|(?:pieces|pictures)\/[0-9a-f]{64})$/, ABOUT = 'About this folder.txt';
-const AT_ONCE = 5, MANY = 3, BATCH = 400, TRIES = 5, BLOCK = 4 << 20;   // downloads at once; more files than MANY are sent together, at most BATCH of them
+const PART = /^([^/]+-[0-9a-f]{8})\/(index\.json|(?:pieces|pictures)\/[0-9a-f]{64})$/;
+const AT_ONCE = 5, MANY = 3, BATCH = 400, TRIES = 5, BLOCK = 4 << 20;   // uploads at once; more files than MANY are sent together, at most BATCH of them
 const pause = ms => new Promise(done => setTimeout(done, ms));
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-const wrong = (name, message) => Object.assign(new Error(message), { name });
 /** JSON for a header, in which there may only be plain letters. */
 const plain = its => JSON.stringify(its).replace(/[\u007f-\uffff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 const url64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -30,11 +27,11 @@ export async function signIn({ key, at = {} }, back = '') {
   return { address: `${at.www ?? WHERE.www}/oauth2/authorize?${new URLSearchParams(its)}`, verifier, state, back };
 }
 
-export class Dropbox {
-  /** its: dropbox.json, with the app's key. kept: what the phone keeps of it, { get(), set(what) }. local: the phone's folder,
-   * { get(path, onlyWhether), put(path, bytes), list(folder), remove(path) }. */
+export class Dropbox extends Shared {
+  /** its: dropbox.json, with the app's key. */
   constructor(its, kept, local) {
-    Object.assign(this, { key: its.key, at: { ...WHERE, ...its.at }, kept, local, token: '', until: 0 });
+    super(kept, local);
+    Object.assign(this, { key: its.key, at: { ...WHERE, ...its.at }, token: '', until: 0 });
   }
 
   get can() { return !!this.key; }
@@ -124,8 +121,7 @@ export class Dropbox {
     this.root = roots.sort((a, b) => a.length - b.length || (a < b ? -1 : 1))[0] ?? `/${FOLDER}`;
   }
 
-  /** The parts there are, by their folders' names in small letters: { whose: that name, files: { "pieces/3f…": [its checksum, its
-   * path] } }. */
+  /** Each file is [its checksum, its path]. */
   parts() {
     const out = {}, start = `${this.root.toLowerCase()}/`;
     for (const [path, [hash, shown]] of this.known) {
@@ -135,7 +131,6 @@ export class Dropbox {
     return out;
   }
 
-  // ---------------------------------------------------------------- bringing and sending
   /** A file, if it's what the list said. */
   async fetched([hash, path]) {
     const its = await this.ask('files/download', { path }, undefined, true);
@@ -143,71 +138,27 @@ export class Dropbox {
     return its;
   }
 
-  /** Bring what the other devices have written since, and take away here what isn't there any more. Whether there was anything.
-   * `missed` says that something was changed there meanwhile, so that it's worth looking again. */
-  async bring(mine, tell = () => {}) {
-    const parts = this.parts(), todo = [], had = this.kept.get().brought ?? [];
-    let came = false, done = 0;
-    this.missed = false;
-    for (const whose of had) if (!parts[whose.toLowerCase()]) { this.local.remove(`${FOLDER}/${whose}`); came = true; }
-    for (const { whose, files: its } of Object.values(parts)) {
-      if (whose.toLowerCase() === mine.toLowerCase() || !its['index.json']) continue;
-      const here = `${FOLDER}/${whose}`, have = this.local.get(`${here}/index.json`), same = !!have && await hashOf(have) === its['index.json'][0];
-      try {
-        const index = same ? have : await this.fetched(its['index.json']);
-        let pieces;
-        try { pieces = Object.values(JSON.parse(new TextDecoder().decode(index)).pieces).map(x => `pieces/${x}`); } catch { continue; }     // (it isn't one)
-        const all = [...pieces, ...Object.keys(its).filter(x => x.startsWith('pictures/'))], wants = all.filter(x => its[x] && !this.local.get(`${here}/${x}`, true));
-        if (!same || wants.length) todo.push({ here, its, index, all, wants });
-      } catch (e) { if (e.name !== 'Refused') throw e; this.missed = true; }
+  async unchanged([hash], bytes) { return await hashOf(bytes) === hash; }
+
+  async send(at, names, read, tell = () => {}) {
+    const commit = name => ({ path: [this.root, at, name].filter(Boolean).join('/'), mode: 'overwrite', mute: true });
+    if (names.length <= MANY) { for (const x of names) await this.ask('files/upload', commit(x), read(x)); return; }
+    let done = 0;                                      // (many small ones one by one would be slow, and Dropbox wants no two at a time)
+    for (let k = 0; k < names.length; k += BATCH) {
+      const left = names.slice(k, k + BATCH), entries = [];
+      await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+        for (let x; (x = left.pop());) {
+          const bytes = read(x), { session_id } = await this.ask('files/upload_session/start', { close: true }, bytes);
+          entries.push({ cursor: { session_id, offset: bytes.length }, commit: commit(x) });
+          tell(++done, names.length);
+        }
+      }));
+      const said = await this.ask('files/upload_session/finish_batch_v2', { entries }), failed = said.entries.find(x => x['.tag'] !== 'success');
+      if (!failed) continue;
+      const full = JSON.stringify(failed).includes('insufficient_space');
+      throw wrong(full ? 'Full' : 'Offline', full ? 'Your Dropbox is full.' : 'Dropbox didn’t take everything. It’s tried again later.');
     }
-    const n = todo.reduce((k, x) => k + x.wants.length, 0);
-    for (const { here, its, index, all, wants } of todo) {
-      const left = [...wants];
-      try {
-        await Promise.all(Array.from({ length: AT_ONCE }, async () => {
-          for (let x; (x = left.pop());) { this.local.put(`${here}/${x}`, await this.fetched(its[x])); tell(++done, n); }
-        }));
-      } catch (e) { if (e.name !== 'Refused') throw e; this.missed = true; continue; }
-      this.local.put(`${here}/index.json`, index);
-      for (const sub of ['pieces', 'pictures']) for (const x of this.local.list(`${here}/${sub}`)) if (!all.includes(`${sub}/${x}`)) this.local.remove(`${here}/${sub}/${x}`);
-      came = true;
-    }
-    this.kept.set({ ...this.kept.get(), brought: Object.values(parts).map(x => x.whose).filter(x => x.toLowerCase() !== mine.toLowerCase()) });
-    return came;
   }
 
-  /** Send what's new of the phone's own part, and take away what it doesn't use any more. Whether there was anything. */
-  async give(mine, tell = () => {}) {
-    const its = this.parts()[mine.toLowerCase()]?.files ?? {};
-    const here = ['pieces', 'pictures'].flatMap(sub => this.local.list(`${FOLDER}/${mine}/${sub}`).map(name => `${sub}/${name}`));
-    const index = this.local.get(`${FOLDER}/${mine}/index.json`), news = here.filter(x => !its[x]), at = `${this.root}/${mine}`;
-    if (!index) return false;
-    const commit = path => ({ path: `${at}/${path}`, mode: 'overwrite', mute: true });
-    if (!this.known.has(`${this.root}/${ABOUT}`.toLowerCase()) && !Object.keys(this.parts()).length) {
-      const about = this.local.get(`${FOLDER}/${ABOUT}`);
-      if (about) await this.ask('files/upload', { ...commit(''), path: `${this.root}/${ABOUT}` }, about);
-    }
-    if (news.length > MANY) {                          // (many small ones one by one would be slow, and Dropbox wants no two at a time)
-      let done = 0;
-      for (let k = 0; k < news.length; k += BATCH) {
-        const some = news.slice(k, k + BATCH), entries = [], left = [...some];
-        await Promise.all(Array.from({ length: AT_ONCE }, async () => {
-          for (let x; (x = left.pop());) {
-            const bytes = this.local.get(`${FOLDER}/${mine}/${x}`), { session_id } = await this.ask('files/upload_session/start', { close: true }, bytes);
-            entries.push({ cursor: { session_id, offset: bytes.length }, commit: commit(x) });
-            tell(++done, news.length);
-          }
-        }));
-        const said = await this.ask('files/upload_session/finish_batch_v2', { entries });
-        const failed = said.entries.find(x => x['.tag'] !== 'success');
-        if (failed) throw wrong(JSON.stringify(failed).includes('insufficient_space') ? 'Full' : 'Offline', JSON.stringify(failed).includes('insufficient_space') ? 'Your Dropbox is full.' : 'Dropbox didn’t take everything. It’s tried again later.');
-      }
-    } else for (const x of news) await this.ask('files/upload', commit(x), this.local.get(`${FOLDER}/${mine}/${x}`));
-    const same = its['index.json']?.[0] === await hashOf(index);
-    if (!same) await this.ask('files/upload', commit('index.json'), index);
-    const old = Object.keys(its).filter(x => x !== 'index.json' && !here.includes(x));
-    if (old.length) await this.ask('files/delete_batch', { entries: old.map(x => ({ path: its[x][1] })) });
-    return news.length > 0 || !same;
-  }
+  async drop(at, files) { await this.ask('files/delete_batch', { entries: files.map(([, path]) => ({ path })) }); }
 }

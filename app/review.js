@@ -16,7 +16,7 @@ const SAYS = { 1: 'Complete blank', 2: 'Wrong, didn’t recognise it', 3: 'Wrong
 export const cards = n => `${n.toLocaleString('en')} card${n === 1 ? '' : 's'}`;
 
 export function review(state) {
-  let its = null, card = null, shown = false, busy = false, suggested = null;
+  let its = null, card = null, shown = false, busy = false, suggested = null, meaning = false;       // (meaning: what a missing word means is shown)
   const box = el('div.review'), say = text => fill(box, el('p.small', {}, text));
   state.given ??= [];                                  // the ratings given since this began
 
@@ -28,6 +28,7 @@ export function review(state) {
       its = await ask(what, { deck: state.deck ?? '', ...more });
       card = its.card;
       shown = !!card?.again;
+      meaning = false;
       suggested = null;
       app.remember({ card: card?.id ?? 0, given: state.given });
       draw();
@@ -63,12 +64,15 @@ export function review(state) {
       fill(box, top, over());
       return;
     }
-    const field = !shown && card.typing && el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: 'Type the answer', autocomplete: 'off',
+    const gap = card.sentence;
+    const field = !shown && card.typing && el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: gap ? 'Type the missing word' : 'Type the answer', autocomplete: 'off',
       autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', onkeydown: e => { if (e.key === 'Enter') show(field.value); } });
     const middle = el('div.r-card', { onclick: e => { if (!field && !e.target.closest('button, input, a')) show(); } },
-      side(card, 'front'), card.asks && el('p.small', {}, card.asks), field && [field, greekRow(field)],
+      gap ? [el('div.r-front.long', { lang: langOf(gap.whole) }, shown ? filled(gap) : gap.asked), shown ? el('p.small', {}, gap.place)
+        : meaning ? el('p', {}, gap.means) : el('button.plain', { onclick: e => { meaning = true; e.target.replaceWith(el('p', {}, gap.means)); } }, 'What it means')]
+        : [side(card, 'front'), card.asks && el('p.small', {}, card.asks)], field && [field, greekRow(field)],
       shown && [answer?.typed && el('p.verdict', { 'data-rating': suggested ?? '' }, `You typed: ${answer.typed}`, el('br'), answer.said),
-        el('hr'), side(card, 'back'), card.hint && el('p.small', {}, `Your hint: ${card.hint}`)],
+        el('hr'), gap && side(card, 'front'), side(card, 'back'), card.hint && el('p.small', {}, `Your hint: ${card.hint}`)],
       !shown && card.hint && el('button.plain', { onclick: e => e.target.replaceWith(el('p.small', {}, card.hint)) }, 'Hint'),
       shown && card.practice && el('p.small', {}, `Practice doesn’t change when it comes up (${card.due ? `in ${card.due}` : 'now'}).`),
       shown && card.struggling && el('p.small', {}, 'This one won’t stick. ', el('button.plain', { onclick: () => app.go({ at: 'card', card: card.id }) },
@@ -125,6 +129,12 @@ export function review(state) {
   say('One moment…');
   if (app.ready) go('next', { seen: !!state.seen, keep: state.card ?? 0 });
   return { title: 'Review', page: [box], whole: true, again: () => { if (!its && app.ready) go('next', { seen: !!state.seen, keep: state.card ?? 0 }); } };
+}
+
+/** A sentence with the word that was missing. */
+function filled({ whole, spans }) {
+  let at = 0;
+  return [...spans.flatMap(([a, b]) => { const its = [whole.slice(at, a), el('mark', {}, whole.slice(a, b))]; at = b; return its; }), whole.slice(at)];
 }
 
 /** One side of a card: its picture, if it has one, and its text. */

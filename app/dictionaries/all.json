@@ -330,6 +330,65 @@
   ]
  },
  {
+  "name": "odycy",
+  "kind": "model",
+  "lang": "grc",
+  "file": "odycy.db",
+  "title": "OdyCy",
+  "about": "Reads each word of a Greek text in its sentence. With it, the texts that your phone reads by itself are read as well as the ready-made ones.",
+  "credit": "Center for Humanities Computing, Aarhus University; made smaller for Scriptorium",
+  "license": "MIT",
+  "link": "https://huggingface.co/chcaa/grc_odycy_joint_sm",
+  "version": "4eedd3d19665",
+  "size": 5472256,
+  "part": 4194304,
+  "packed": 5287963,
+  "parts": [
+   {
+    "name": "odycy-4eedd3d19665-01.bin",
+    "packed": 4070448,
+    "sum": "3de264c2b2496bde07bbc15ecf3052705c5af05dcd4084ca3db71752ebed6b98"
+   },
+   {
+    "name": "odycy-4eedd3d19665-02.bin",
+    "packed": 1217515,
+    "sum": "56d90d18a0593980912be222a008802edc10ecedd7a7ddf4d251c986ecc41ab2"
+   }
+  ]
+ },
+ {
+  "name": "latincy",
+  "kind": "model",
+  "lang": "la",
+  "file": "latincy.db",
+  "title": "LatinCy",
+  "about": "Reads each word of a Latin text in its sentence. With it, the texts that your phone reads by itself are read as well as the ready-made ones.",
+  "credit": "Patrick J. Burns; made smaller for Scriptorium",
+  "license": "MIT",
+  "link": "https://huggingface.co/latincy/la_core_web_md",
+  "version": "1bfff1f9ed99",
+  "size": 8699904,
+  "part": 4194304,
+  "packed": 8311548,
+  "parts": [
+   {
+    "name": "latincy-1bfff1f9ed99-01.bin",
+    "packed": 4023934,
+    "sum": "7845f059e7e96c6fb350049b63fc20760362d8e36ee494527427fef33f4f2b81"
+   },
+   {
+    "name": "latincy-1bfff1f9ed99-02.bin",
+    "packed": 3995792,
+    "sum": "d8b302680699900d132c96f088328aa9e88d0d01acb1b80e9994f6ec29796ab2"
+   },
+   {
+    "name": "latincy-1bfff1f9ed99-03.bin",
+    "packed": 291822,
+    "sum": "d6b6f2fc4dc94036ebf4a6a7280f5ca8f1a838a6506874f98642b30deaaf29db"
+   }
+  ]
+ },
+ {
   "name": "catalogue-grc",
   "kind": "catalogue",
   "lang": "grc",
@@ -380,6 +439,38 @@
     "name": "catalogue-la-cff6e72c072a-01.bin",
     "packed": 797202,
     "sum": "fdaa4c293e7a751578259eb37f7b871fcef671abfa5b37d5c5c9f3beb5107d5f"
+   }
+  ]
+ },
+ {
+  "name": "greek-latin",
+  "kind": "dictionary",
+  "lang": "both",
+  "file": "across.db",
+  "title": "Greek and Latin",
+  "about": "Greek words in Latin and Latin words in Greek, and the Bible in both, for those who study both. The exercises with Greek and Latin together go by it.",
+  "credit": "The Scriptorium authors, from Middle Liddell, LSJ, Lewis and Lewis & Short (Perseus Digital Library), the Dickinson College core vocabulary and Wilfred Major’s list, and by matching the verses of the Greek and the Latin Bible",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL/lexica",
+  "version": "7af9d2c9895a",
+  "size": 11862016,
+  "part": 4194304,
+  "packed": 7218921,
+  "parts": [
+   {
+    "name": "greek-latin-7af9d2c9895a-01.bin",
+    "packed": 1700412,
+    "sum": "6f11ae37333fb338d1d2e01ad2b33122be689bd7d294dbf4232d7df7059b0646"
+   },
+   {
+    "name": "greek-latin-7af9d2c9895a-02.bin",
+    "packed": 2371355,
+    "sum": "abe0cfc65018872eb8e0731894845892db61a119ffc6db4c7343dbcd86d28222"
+   },
+   {
+    "name": "greek-latin-7af9d2c9895a-03.bin",
+    "packed": 3147154,
+    "sum": "4a2f23e88e413817f29403834518846dcb236fd807eaab9cd53087fcc562c4d2"
    }
   ]
  }

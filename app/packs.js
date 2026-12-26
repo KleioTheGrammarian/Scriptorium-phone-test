@@ -3,7 +3,7 @@ import { app } from './app.js';
 import { el, fill, size } from './parts.js';
 import { send } from './python.js';
 
-const LANGS = { grc: 'Greek', la: 'Latin' };
+const LANGS = { grc: 'Greek', la: 'Latin', both: 'Greek and Latin' };
 
 export function packs() {
   const room = el('p.small');
@@ -15,7 +15,7 @@ export function packs() {
     title: 'Dictionaries',
     page: [app.top('Dictionaries'), el('p.lead', {}, 'What you download stays on your phone and needs no internet.'),
       !app.ready && el('p.small', {}, 'One moment…'), app.ready && Object.entries(LANGS).map(([lang, name]) =>
-        el('section', {}, el('h2', {}, name), app.packs.filter(p => p.kind === 'dictionary' && p.lang === lang).map(p => pack(p.name)))), room],
+        el('section', {}, el('h2', {}, name), app.packs.filter(p => ['dictionary', 'model'].includes(p.kind) && p.lang === lang).map(p => pack(p.name)))), room],
   };
 }
 

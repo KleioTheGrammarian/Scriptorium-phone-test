@@ -1,6 +1,6 @@
 // Looking words up: the search, and a word's entries.
 import { app } from './app.js';
-import { el, fill, icon, kept, word } from './parts.js';
+import { el, fill, icon, kept, langOf, word } from './parts.js';
 import { ask } from './python.js';
 
 const HINTS = {
@@ -160,6 +160,7 @@ function drawn(its, state, inside = false) {
     if (e.senses.length > 7) out.push(outline(e.senses, parts));
     out.push(article);
   }
+  if (its.across) out.push(el('p.across', {}, `${its.across.name}: `, its.across.words.map((w, i) => [i > 0 && ', ', el('button.plain.word', { lang: langOf(w), onclick: go(w) }, w)])));
   return out;
 }
 

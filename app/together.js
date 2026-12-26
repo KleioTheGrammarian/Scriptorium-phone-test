@@ -1,7 +1,8 @@
-// The phone and a computer in step: joining them the first time, how it stands, and carrying it over in a file.
+// The phone and a computer in step: joining them the first time, how it stands, and by which way: Dropbox, a folder, or a file.
 import { app } from './app.js';
 import { doing } from './cards.js';
 import { signIn } from './dropbox.js';
+import { chosen, mayUse } from './folder.js';
 import { packOf } from './library.js';
 import { coming, get, sure } from './packs.js';
 import { el, fill, kept, langOf, size } from './parts.js';
@@ -56,14 +57,16 @@ export function together() {
     try {
       about ??= await fetch('dropbox.json').then(r => r.json());
       its = await ask('step_state');
-      look = !its.on && (app.step.dropbox || look) && !app.step.busy ? await ask('step_look') : null;
+      look = !its.on && (auto() || look) && !app.step.busy ? await ask('step_look') : null;
       draw();
       if (!drawn) app.settled();
       drawn = true;
     } catch (e) { fill(body, app.trouble(e)); }
     looking = false;
   };
-  const working = () => fill(busy, app.step.busy ? el('p.note', {}, app.step.busy) : (app.step.trouble || app.step.lost) && el('p.note.wrong', {}, app.step.trouble || 'Dropbox wants you to sign in again.'));
+  /** Whether it goes by itself: through Dropbox, or a folder. */
+  const auto = () => app.step.dropbox || app.step.folder;
+  const working = () => fill(busy, app.step.busy ? el('p.note', {}, app.step.busy) : app.step.barred ? el('div', {}, el('p.note.wrong', {}, `The app has to be allowed to use the folder “${app.step.folder}” again.`), el('button.primary', { onclick: e => act(e.currentTarget, allow) }, 'Allow it')) : (app.step.trouble || app.step.lost) && el('p.note.wrong', {}, app.step.trouble || 'Dropbox wants you to sign in again.'));
 
   /** Do something that takes a while, and show how it stands then. */
   const act = (button, fn) => doing(button, async () => { said = ''; try { await fn(); } finally { await again(); } });
@@ -108,17 +111,30 @@ export function together() {
         el('div.row', {}, el('button', { onclick: e => doing(e.currentTarget, () => toDropbox(true)) }, 'Get a code')),
         el('div.row', {}, code, el('button', { onclick: e => code.value.trim() && doing(e.currentTarget, () => connect(code.value)) }, 'Use it'))));
   }
-  const where = () => el('p.note', {}, 'On your computer: Settings → Two computers → Choose the folder. Take ', el('b', {}, `Dropbox → Apps → ${about.name}`), '.');
+  const where = () => el('p.note', {}, 'On your computer: Settings → Two computers → Choose the folder. Take ', app.step.folder ? 'the one that’s kept the same as this one.' : [el('b', {}, `Dropbox → Apps → ${about.name}`), '.']);
   const disconnect = kind => el(`button${kind}`, { onclick: e => sure(e.currentTarget, b => act(b, () => send('undropbox')), 'Really disconnect?') }, 'Disconnect');
+
+  // -------------------------------------------------------------- through a folder on the phone
+  /** Have somebody choose one. They may think better of it. */
+  async function take() {
+    let its;
+    try { its = await showDirectoryPicker({ id: 'scriptorium', mode: 'readwrite' }); } catch (e) { if (e.name === 'AbortError') return; throw e; }
+    await send('folder', { its });
+  }
+  async function allow() { const its = await chosen(); if (its && await mayUse(its, true)) await send('folder', { its }); }
+  const folder = () => 'showDirectoryPicker' in window && el('section', {}, el('h2', {}, 'Through a folder of your own'),
+    el('p.small', {}, 'One that another app keeps the same on your phone and your computer, such as Syncthing. Nobody else has a part in it.'), el('button', { onclick: e => act(e.currentTarget, take) }, 'Choose the folder'));
+  const itsFolder = () => el('section', {}, el('h2', {}, 'Your folder'), el('p.small', {}, `“${app.step.folder}”. It’s looked at when you open the app, when you’ve answered cards, and every few minutes.`),
+    el('div.row', {}, el('button', { onclick: e => act(e.currentTarget, take) }, 'Choose another'), el('button', { onclick: e => sure(e.currentTarget, b => act(b, () => send('folder', { its: null })), 'Really stop using it?') }, 'Don’t use it any more')));
 
   // -------------------------------------------------------------- the first time
   /** What there is on each, and what they'd come to together, before anything is done. */
   function joining() {
-    const again = el('button', { onclick: e => act(e.currentTarget, () => app.step.dropbox && send('there')) }, 'Look again');
+    const again = el('button', { onclick: e => act(e.currentTarget, () => auto() && send('there')) }, 'Look again');
     if (look.newer.length) return el('p.note.wrong', {}, `There’s a newer Scriptorium on ${names(look.newer)}. This app has to be brought up to date first.`);
     if (look.waiting.length) return el('div', {}, el('p.note', {}, `Not everything from ${names(look.waiting)} has arrived yet. Wait till your computer says it’s done, and look again.`), again);
     let mine = false;
-    const begin = e => act(e.currentTarget, async () => { await ask('step_begin', { mine }); if (app.step.dropbox) await round(); });
+    const begin = e => act(e.currentTarget, async () => { await ask('step_begin', { mine }); if (auto()) await round(); });
     if (!look.others.length) {
       return el('div', {}, el('p', {}, 'No computer has written anything there yet. Begin with what’s on this phone, or do it on your computer first and look again.'),
         el('div.row', {}, el('button.primary', { onclick: begin }, 'Begin'), again), where());
@@ -145,11 +161,11 @@ export function together() {
     const out = [], fine = its.others.filter(c => !its.waiting.includes(c.name) && !its.newer.includes(c.name)), texts = its.texts.map(packOf).filter(p => p && !p.here);
     if (app.step.older) return [older()];
     if (fine.length) out.push(el('p.lead', {}, `In step with ${names(fine.map(c => c.name))}.`), el('p.small', {}, fine.map(c => `Last changed on ${c.name}: ${when(c.when)}. `)));
-    else if (!its.others.length) out.push(el('p.lead', {}, 'It’s on. No computer has joined yet.'), app.step.dropbox && where());
+    else if (!its.others.length) out.push(el('p.lead', {}, 'It’s on. No computer has joined yet.'), auto() && where());
     if (its.waiting.length) out.push(el('p.note', {}, `Not everything from ${names(its.waiting)} has arrived yet. It’s put together when it has.`));
     if (its.newer.length) out.push(el('p.note', {}, `There’s a newer Scriptorium on ${names(its.newer)}, so that’s left out till this app is brought up to date.`));
     if (its.last) out.push(el('p.small', {}, `Last put together here: ${when(its.last)}. ${its.changed ? 'You’ve done something since.' : ''}`));
-    if (app.step.dropbox) out.push(el('div.row.actions', {}, el('button.primary', { onclick: e => act(e.currentTarget, round) }, 'Do it now')));
+    if (auto()) out.push(el('div.row.actions', {}, el('button.primary', { onclick: e => act(e.currentTarget, round) }, 'Do it now')));
     if (texts.length) {
       out.push(el('section', {}, el('h2', {}, `${n(texts.length, 'text')} from your computer`), el('p.small', {}, 'Ready-made texts aren’t sent, as every device has its own copy.'), coming(),
         el('button', { onclick: e => { e.currentTarget.disabled = true; for (const p of texts) get(p.name)(); } }, `Download ${texts.length === 1 ? 'it' : 'them'}, ${size(texts.reduce((k, p) => k + p.packed, 0))}`)));
@@ -167,14 +183,15 @@ export function together() {
     if (its.on) {
       out.push(...howItStands());
       if (connected) out.push(el('section', {}, el('h2', {}, 'Dropbox'), el('p.small', {}, 'It’s connected, and looked at when you open the app, when you’ve answered cards, and every few minutes.'), disconnect('')));
-      else if (can) out.push(dropbox());
+      else if (app.step.folder) out.push(itsFolder());
+      else out.push(can && dropbox(), folder());
       out.push(files(), el('section', {}, el('button', { onclick: e => sure(e.currentTarget, b => act(b, () => ask('step_off')), 'Really stop?') }, 'Stop keeping in step'),
         el('p.small', {}, 'Everything stays as it is, here and on your computer.')));
     } else {
       const name = el('input', { type: 'text', id: 't-name', value: its.name, autocomplete: 'off', maxlength: 40, onchange: async () => { its = await ask('step_name', { name: name.value }); name.value = its.name; } });
       out.push(el('p.lead', {}, 'If you use Scriptorium on your computer too, both can have the same cards and answers, highlights, quotes and texts of your own. What you do on one is added on the other.'),
         el('div.field', {}, el('label', { for: 't-name' }, 'What this phone is to be called there'), name), look && joining(),
-        connected ? el('p.small', {}, 'Dropbox is connected. ', disconnect('.plain')) : can && dropbox(), files(!!look?.others.length));
+        connected ? el('p.small', {}, 'Dropbox is connected. ', disconnect('.plain')) : app.step.folder ? itsFolder() : [can && dropbox(), folder()], files(!!look?.others.length));
     }
     fill(body, out);
   }

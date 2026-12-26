@@ -143,9 +143,10 @@ export function text(state) {
       draw();
     } catch (e) { fill(body, app.trouble(e)); }
   };
+  const model = () => app.packs.find(x => x.kind === 'model' && x.lang === its.lang);
   const draw = () => {
     if (!its) return;
-    const p = packOf(urn), r = app.readings.get(urn), now = [its.here, p?.here, p?.old, p?.coming, p?.putting, p?.trouble, r?.coming, r?.trouble].join(), bar = body.querySelector('progress');
+    const p = packOf(urn), r = app.readings.get(urn), now = [its.here, model()?.here, model()?.coming, p?.here, p?.old, p?.coming, p?.putting, p?.trouble, r?.coming, r?.trouble].join(), bar = body.querySelector('progress');
     if (now === drawn && bar) { bar.value = r?.coming ? r.far : p.came / p.packed; return; }
     if (now === drawn) return;
     drawn = now;
@@ -163,6 +164,7 @@ export function text(state) {
 
 /** What can be done with a text: read it, get it, or have the phone read it. */
 function ways(its, p, r, part) {
+  const model = app.packs.find(x => x.kind === 'model' && x.lang === its.lang), again = () => { app.readings.set(urn, { urn, coming: true, far: 0 }); send('read', { urn, title: its.title, mine: its.own }).catch(e => app.say(e.message)); };
   const { urn } = its, name = its.part ? `${its.title} ${its.part}` : its.title;
   if (r?.coming || p?.coming) {
     return el('div.card', {}, el('p', {}, r?.coming ? r.far ? 'Your phone is reading it…' : 'One moment…' : p.putting ? 'Putting it in your library…' : `It’s coming, ${size(p.packed)}…`), el('progress', { value: r?.coming ? r.far : p.came / p.packed, 'aria-label': `Getting ${name}` }));
@@ -173,6 +175,8 @@ function ways(its, p, r, part) {
       el('button', { onclick: () => app.go({ at: 'learn', urn, part }) }, 'Words to learn'), el('button', { onclick: () => app.go({ at: 'search', lang: its.lang, urn, title: its.title }) }, 'Search in it'),
       el('button', { onclick: () => app.go({ at: 'rare', urn }) }, 'Rare words')),
     its.simply && !its.own && p && el('div.card', {}, el('p', {}, 'Your phone has read this one by itself. There’s a better version of it now.'), el('button', { onclick: get(p.name) }, `Download it, ${size(p.packed)}`)),
+    its.simply && !(p && !its.own) && model && el('div.card', {}, model.here ? [el('p', {}, `Your phone looked its words up one by one. With ${model.title} it can read each in its sentence now.`), el('button', { onclick: again }, 'Read it again')]
+      : [el('p', {}, better(model)), el('button', { onclick: get(model.name) }, `Download ${model.title}, ${size(model.packed)}`)]),
     p?.here && p.old && el('p', {}, el('button', { onclick: get(p.name) }, `Update, ${size(p.packed)}`)),
     el('div.row.actions', {}, its.own && el('button', { onclick: () => app.go({ at: 'own', urn }) }, 'Change the text'),
       el('button', { onclick: e => sure(e.target, () => doing(e.target, () => remove(its, p))) }, its.own ? 'Delete it for good' : 'Delete from the phone'))];
@@ -182,10 +186,13 @@ function ways(its, p, r, part) {
   if (!app.here[its.lang].length || !forms?.here) {
     return [el('p.note', {}, `Your phone can read this one by itself, with a ${LANGS[its.lang]} dictionary and the word forms.`), el('button', { onclick: () => app.go({ at: 'packs' }) }, 'Get them')];
   }
-  return [wrong, el('div.card', {}, el('p', {}, `This one isn’t ready-made. Your phone can download it from the collection and look up its words by itself. It gets some 95 words in 100 as the ready-made texts have them, and takes ${seconds < 90 ? `about ${seconds} seconds` : `some ${Math.round(seconds / 60)} minutes`}.`),
-    el('button.primary', { onclick: () => { app.readings.set(urn, { urn, coming: true, far: 0 }); send('read', { urn, title: its.title }).catch(e => app.say(e.message)); } }, 'Read it in')), hide(its)];
+  const takes = seconds < 90 ? `about ${seconds} seconds` : `some ${Math.round(seconds / 60)} minutes`;
+  return [wrong, el('div.card', {}, el('p', {}, 'This one isn’t ready-made. Your phone can download it from the collection and ', model?.here ? `read it by itself with ${model.title}, nearly as well as the ready-made ones. It takes ${takes}.`
+    : `look up its words by itself. It gets some 95 words in 100 as the ready-made texts have them, and takes ${takes}.`), el('button.primary', { onclick: again }, 'Read it in')),
+  model && !model.here && !model.coming && el('p', {}, better(model), ' ', el('button.plain', { onclick: get(model.name) }, `Download it, ${size(model.packed)}`)), hide(its)];
 }
 
+const better = model => `With ${model.title} your phone reads each word in its sentence, and gets nearly all of them as the ready-made texts have them.`;
 const hide = its => its.known !== null && el('p', {}, el('button.plain', { onclick: e => doing(e.target, async () => { await ask('hide', { urn: its.urn }); shown = {}; app.leave(); }) }, 'Don’t recommend this one'));
 
 async function remove(its, p) {

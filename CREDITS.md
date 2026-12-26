@@ -19,6 +19,19 @@ The phone test carries parts of these. Some are for non-commercial use only, and
 | **The lists of all texts** (`app/dictionaries/catalogue-…`), with how often each word comes in each | The Scriptorium authors, from the texts of the Perseus Digital Library and the First Thousand Years of Greek | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | **How often a Greek spelling is which word** (in `app/dictionaries/catalogue-grc…`) | The frequency table of [OdyCy](https://huggingface.co/chcaa/grc_odycy_joint_sm), Center for Humanities Computing, Aarhus University. Changed: only the commonest word of each spelling, in a database. | MIT |
 | **OdyCy** (`data/odycy.npz`) | [Center for Humanities Computing](https://huggingface.co/chcaa/grc_odycy_joint_sm), Aarhus University. Changed: only the numbers of three parts of the model, in another file format. | MIT |
+| **OdyCy for phones** (`app/dictionaries/odycy-…`) | [Center for Humanities Computing](https://huggingface.co/chcaa/grc_odycy_joint_sm), Aarhus University. Changed: without the parser and the tagger, its numbers kept less exactly, in another file format. | MIT, below |
+| **LatinCy for phones** (`app/dictionaries/latincy-…`) | [Patrick J. Burns](https://huggingface.co/latincy/la_core_web_md). Changed: without the parser, the names and the table of forms, its vectors multiplied out, its numbers kept less exactly, in another file format. | MIT, below |
+| **Greek and Latin**: words of the one in the other, and the Bible in both (`app/dictionaries/greek-latin-…`) | The Scriptorium authors, from Middle Liddell, LSJ, Lewis and Lewis & Short (Perseus Digital Library), the Dickinson College core vocabulary and Wilfred Major's list, and by matching the verses of Westcott and Hort's New Testament, Swete's Septuagint and the Clementine Vulgate | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | **Lengths of Greek vowels** (in `py/core.zip`) | The Scriptorium authors, from the verse of the Perseus Digital Library and the First Thousand Years of Greek | CC BY-SA 4.0 |
 | **Pyodide**, Python for browsers, with NumPy | [Pyodide](https://pyodide.org)'s and [NumPy](https://numpy.org)'s contributors. The test page loads them from jsdelivr.net; the app has its own copy, unchanged (`app/python`), with [Python](https://docs.python.org/3/license.html)'s standard library in it. | MPL 2.0; BSD; PSF License |
 | **Scriptorium** and this page | [The Scriptorium authors](https://github.com/KleioTheGrammarian/Language-Scriptorium) | [GPL 3 or later](LICENSE) |
+
+## The MIT License
+
+For OdyCy, Copyright (c) Center for Humanities Computing, Aarhus University, and for LatinCy, Copyright (c) Patrick J. Burns:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

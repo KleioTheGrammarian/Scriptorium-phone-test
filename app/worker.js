@@ -2,13 +2,15 @@
 // {id, ok} or {id, no: what went wrong}. What it isn't waiting for comes without an id: {pack: how a download is getting on}, and
 // {elsewhere: true} when another window has taken the files over.
 import { Dropbox } from './dropbox.js';
+import { Network } from './network.js';
 import { Files } from './files.js';
+import { Folder, choose, chosen } from './folder.js';
 import { mount } from './mount.js';
 
 const PYODIDE = new URL('python/', import.meta.url).href, FOLDER = 'scriptorium';
 const others = new BroadcastChannel('scriptorium'), pause = ms => new Promise(done => setTimeout(done, ms));
 const later = new Map();                               // questions whose answer takes a while: their numbers, and who waits for it
-let files, py, seen, ask, goOn, said, letGo, packs = [], due = 0, dropbox = null;
+let files, py, seen, ask, goOn, said, letGo, packs = [], due = 0, dropbox = null, folder = null;
 
 // ---------------------------------------------------------------- the files
 /** Only one window can have the files. `take`: have the others give them up. */
@@ -51,6 +53,7 @@ async function python() {
   const { loadPyodide } = await import(PYODIDE + 'pyodide.mjs');
   const [its, core] = await Promise.all([loadPyodide({ indexURL: PYODIDE }), fetch('core.zip').then(r => r.arrayBuffer())]);
   its.unpackArchive(core, 'zip', { extractDir: '/app' });
+  its.registerJsModule('scriptorium_network', { make: () => new Network() });
   its.runPython("import os, sys; os.chdir('/app'); sys.path.insert(0, '/app'); sys.dont_write_bytecode = True");
   return its;
 }
@@ -284,16 +287,19 @@ let stepping = null, turn = Promise.resolve(), trouble = '', older = false, arri
 const inTurn = fn => { const its = turn.then(fn); turn = its.catch(() => {}); return its; };
 const ITS_TURN = ['step_look', 'step_begin', 'step_off', 'step_file', 'step_bring', 'go_back'];
 
+/** Through what it goes by itself: a folder that was chosen, or Dropbox; or nothing. */
+const way = () => folder.on ? folder : dropbox.on ? dropbox : null;
+const ways = () => ({ dropbox: dropbox.on, can: dropbox.can, lost: dropbox.lost, folder: folder.name, barred: folder.on && !folder.may });
 /** Tell the page how it stands. */
-const stepNews = (more = {}) => files && postMessage({ step: { dropbox: dropbox.on, can: dropbox.can, lost: dropbox.lost, trouble, older, ...more } });
+const stepNews = (more = {}) => files && postMessage({ step: { ...ways(), trouble, older, ...more } });
 
-/** Bring what the others have written to Dropbox. */
+/** Bring what the others have written there. */
 async function bringStep(mine) {
   for (let tries = 1; tries < 4; tries++) {
-    await dropbox.look();
-    await dropbox.bring(mine, (n, all) => stepNews({ busy: `Bringing what’s new: ${n} of ${all}…` }));
+    await way().look();
+    await way().bring(mine, (n, all) => stepNews({ busy: `Bringing what’s new: ${n} of ${all}…` }));
     await files.settle();
-    if (!dropbox.missed) break;
+    if (!way()?.missed) break;
     await pause(1000 * tries);
   }
 }
@@ -311,7 +317,7 @@ async function keepStep({ always = false, back = '' } = {}) {
     let done = null;
     try {
       stepNews({ busy: 'Looking what’s new…' });
-      if (dropbox.on) await bringStep(its.mine);
+      if (way()) await bringStep(its.mine);
       if (arrived || its.changed || always || back || older) {
         stepNews({ busy: 'Putting it together…' });
         arrived = false;
@@ -320,7 +326,7 @@ async function keepStep({ always = false, back = '' } = {}) {
         arrived ||= !!done.later;
         stepCame(done);
       }
-      if (dropbox.on && !older) await dropbox.give(its.mine, (n, all) => stepNews({ busy: `Sending what’s new: ${n} of ${all}…` }));
+      if (way() && !older) await way().give(its.mine, (n, all) => stepNews({ busy: `Sending what’s new: ${n} of ${all}…` }));
       trouble = '';
       return done ?? {};
     } catch (e) {
@@ -340,13 +346,15 @@ const does = {
     [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)), listed]);
     seen = mount(py.FS, files, '/data');
     dropbox = new Dropbox(await fetch('dropbox.json').then(r => r.json()), { get: () => list('dropbox.json'), set: its => write('dropbox.json', its) }, step);
+    folder = new Folder({ get: () => list('folder.json'), set: its => write('folder.json', its) }, step);
+    await folder.use(await chosen().catch(() => null));
     const phone = py.runPython("from scriptorium.phone.asked import Phone; Phone('/data')");
     [ask, goOn, said] = [phone.ask, phone.go_on, phone.said];
     const { version, here } = asked('start');
     beside();
     await files.settle();
     if (Object.values(here).some(x => x.length)) readUnread();
-    return { version, here, packs: packs.map(state), took: performance.now() - t, step: { dropbox: dropbox.on, can: dropbox.can, lost: dropbox.lost } };
+    return { version, here, packs: packs.map(state), took: performance.now() - t, step: ways() };
   },
   async ask({ what, its, id }) {
     const now = () => answered(what, its, sofar => postMessage({ id, sofar })), answer = await (ITS_TURN.includes(what) ? inTurn(now) : now());
@@ -419,7 +427,15 @@ const does = {
       trouble = '';
     } finally { if (files) await files.settle(); stepNews(); }
   },
-  /** Bring what's in Dropbox, before it's put together the first time. */
+  /** A folder has been chosen, or the app may use it again, or it's to have none: `its` is what the browser gives for it. */
+  async folder({ its }) {
+    try {
+      await inTurn(async () => { await choose(its); await folder.use(its); if (!its) write('folder.json', {}); });
+      if (its) await (asked('step_state').on ? keepStep({ always: true }) : inTurn(() => bringStep('')));
+      trouble = '';
+    } finally { if (files) await files.settle(); stepNews(); }
+  },
+  /** Bring what's there, before it's put together the first time. */
   async there() { try { await inTurn(() => bringStep('')); trouble = ''; } finally { stepNews(); } },
   async undropbox() { await inTurn(() => dropbox.disconnect()); trouble = ''; await files.settle(); stepNews(); },
   async room() { return { ...await navigator.storage.estimate(), kept: await navigator.storage.persisted() }; },

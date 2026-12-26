@@ -3,6 +3,7 @@ import { app } from './app.js';
 import { greekRow } from './greek.js';
 import { el, fill, icon, kept, langOf } from './parts.js';
 import { sure } from './packs.js';
+import { exercises } from './practice.js';
 import { ask } from './python.js';
 import { cards, side } from './review.js';
 
@@ -72,8 +73,7 @@ export function train() {
   const draw = decks => fill(body, duty(app.day), app.day?.total ? [
     el('div.row.actions', {}, el('button', { onclick: () => app.go({ at: 'card' }) }, 'Add a card'),
       el('button', { onclick: () => app.go({ at: 'deck', deck: '' }) }, 'All cards'), el('button', { onclick: () => app.go({ at: 'stats' }) }, 'Statistics')),
-    el('section', {}, el('h2', {}, 'Decks'), el('ul.list', {}, decks.map(deckRow))),
-    el('p.small', {}, 'The exercises come later: sentences, forms, scansion, letters.')] : beginning());
+    exercises(), el('section', {}, el('h2', {}, 'Decks'), el('ul.list', {}, decks.map(deckRow)))] : [beginning(), exercises()]);
   const again = async () => {
     if (!app.ready) { fill(body, el('p.small', {}, 'One moment…')); return; }
     try { await app.dayNow(); draw(await ask('decks')); app.settled(); } catch (e) { fill(body, app.trouble(e)); }
@@ -207,7 +207,9 @@ export function card(state) {
     return [
       el('section', {}, el('h2', {}, when), studied && el('p.small', {}, its.chance !== null && `You’d remember it now with a chance of ${its.chance} %. `,
         its.lapses > 0 && `Forgotten ${times}.`),
-      its.gap && el('p.small', {}, 'On your computer it’s shown as a sentence with its word missing. Here it’s as it’s written, until the texts are here too.')),
+      its.can_gap && [el('label.tick', {}, el('input', { type: 'checkbox', checked: its.gap, onchange: e => act('in_a_sentence', { on: e.target.checked })(e) }), 'Ask for it in a sentence, with the word missing'),
+        its.gap && el('p.small', {}, its.sentence ? ['Another sentence each time, such as: ', el('span.word', {}, its.sentence.whole)] : its.looking
+          ? 'Your texts are being gone through for sentences. Until that’s done, the card shows as it’s written.' : 'None of your texts has a whole sentence with this word, so the card shows as it’s written.')]),
       el('div.row.actions', {}, el('button', { onclick: act('turn', { off: !its.off }) }, its.off ? 'Turn it on' : 'Turn it off'),
         studied && el('button', { onclick: act('forget') }, 'I’ve forgotten it'),
         studied && el('button', { onclick: e => sure(e.target, () => act('reset')(e), 'Make it new?') }, 'Start it again'),
@@ -281,6 +283,7 @@ export function rules() {
       steps('A forgotten card is back in', 'Minutes', 5, 'popup_minutes'),
       ticked('Type the answers', 'What you type is checked, and a rating suggested.', 'type_answers'),
       !!its.type_answers && ticked('Accents and breathings count', '', 'type_accents'),
+      ticked('First weeks', 'Five steps for somebody new to a language, on the Train page.', 'first_weeks'),
       tick('Rate from 1 to 10', 'As on the computer, in place of the four buttons. (Each of the four can be held for its numbers, too.)',
         kept.get('numbers', false), e => kept.set('numbers', e.target.checked)));
   });
