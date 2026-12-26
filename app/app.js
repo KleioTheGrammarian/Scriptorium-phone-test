@@ -4,23 +4,25 @@ import { copies, daysSince } from './copies.js';
 import { authors, learn, library, set, text, works } from './library.js';
 import { more, about, looks } from './more.js';
 import { own } from './own.js';
-import { coming, packs, together } from './packs.js';
+import { coming, packs, pair } from './packs.js';
 import { el, fill, icon, kept } from './parts.js';
 import { ask, begin, forget, listen, send } from './python.js';
 import { reader } from './reader.js';
 import { review } from './review.js';
 import { search, places } from './search.js';
 import { goOn, read, saved } from './texts.js';
+import { cameBack, together, twice } from './together.js';
 import { rare, uses } from './uses.js';
 import { entry, find, lately } from './words.js';
 
 const TABS = { today: 'Today', read: 'Read', train: 'Train', notes: 'Notes', more: 'More' };
 const PAGES = {
-  today, read, reader, saved, library, texts: library, authors, works, set, text, learn, search, places, uses, rare, own, train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
+  today, read, reader, saved, library, texts: library, authors, works, set, text, learn, search, places, uses, rare, own, together, twice, train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
 };
 const SOON = {
   notes: ['Notes', 'Your notes and graphs will be here.'],
 };
+const AFTER_STEP = ['today', 'train', 'read', 'deck', 'stats', 'saved'];       // pages that show what another device may have changed
 const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const ownWindow = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const page = document.getElementById('page'), tabs = document.getElementById('tabs'), status = document.getElementById('status');
@@ -30,6 +32,7 @@ let onTop = null, returning = false;                   // what closes the thing 
 /** What the pages share. */
 export const app = {
   here: { grc: [], la: [] }, packs: [], version: '', ready: false, begun: null, day: null,
+  step: {},                                            // how keeping in step with a computer stands: { dropbox, can, busy, trouble }
   readings: new Map(),                                 // the texts that the phone is reading by itself, by urn: { far, coming, trouble }
 
   /** Go to a page. The one before is there again with the phone's own way back. */
@@ -64,6 +67,9 @@ export const app = {
   /** What's shown now is all there: go to where it was left. */
   settled() { if (now.y) scrollTo({ top: now.y, behavior: 'instant' }); },
 
+  /** Draw this page again, as something it shows has changed. */
+  again() { redraw(); },
+
   back: () => el('button.icon', { 'aria-label': 'Back', onclick: () => app.leave() }, icon('back')),
   finder: () => el('button.icon', { 'aria-label': 'Look up a word', onclick: () => app.go({ at: 'find' }) }, icon('find')),
   top: (title, back = true) => el('div.top', {}, back && app.back(), el('h1', { tabindex: -1 }, title), app.finder()),
@@ -80,6 +86,7 @@ function keepPlace() { if (now) { now.y = scrollY; history.replaceState(now, '')
 
 /** Draw a page. `back`: somebody has come back to it, and wants to see it rather than type in it. */
 function show(state, back = false) {
+  if (now?.at === 'review' && state.at !== 'review') setTimeout(keepStep, 500);
   now = state;
   onTop = null;
   watching = [];
@@ -117,14 +124,18 @@ function today() {
   const day = el('div', {}, duty(app.day)), days = daysSince();
   if (app.ready) app.dayNow().then(() => fill(day, duty(app.day)), () => {});
   out.push(day, goOn());
-  if (app.day?.total && days > 7) {
+  if (app.day?.total && days > 7 && !app.step.dropbox) {
     out.push(el('div.card', {}, el('h2', {}, 'Save a copy of your cards'), el('p', {}, `They’re only on this phone. The last copy was ${days} days ago.`),
       el('button', { onclick: () => app.go({ at: 'copies' }) }, 'Save one')));
   }
+  if (app.step.older || app.step.lost) {
+    out.push(el('div.card', {}, el('h2', {}, 'This phone isn’t in step with your computer'), el('p', {}, app.step.older ? 'An older copy of your cards was put back. Say what is to count.' : 'Dropbox wants you to sign in again.'),
+      el('button', { onclick: () => app.go({ at: 'together', tab: 'more' }) }, 'Look at it')));
+  }
   if (app.ready && none) {
     out.push(el('p.lead', {}, 'Start with a dictionary. It stays on your phone and needs no internet, and you can look up any form you meet.'),
-      together('Greek', 'LSJ, the great Greek–English dictionary, and the forms of the words.', ['lsj', 'greek-forms']),
-      together('Latin', 'Lewis’s Elementary Latin Dictionary, and the forms of the words. Lewis & Short is among all the dictionaries.', ['lewis', 'latin-forms']),
+      pair('Greek', 'LSJ, the great Greek–English dictionary, and the forms of the words.', ['lsj', 'greek-forms']),
+      pair('Latin', 'Lewis’s Elementary Latin Dictionary, and the forms of the words. Lewis & Short is among all the dictionaries.', ['lewis', 'latin-forms']),
       el('button.plain', { onclick: () => app.go({ at: 'packs' }) }, 'All dictionaries'));
   } else if (!none) out.push(el('button.opens', { onclick: () => app.go({ at: 'find' }) }, icon('find'), 'Look up a word'), coming());
   else out.push(el('p.lead', {}, 'One moment…'));
@@ -138,7 +149,7 @@ function today() {
     out.push(el('div.card', {}, el('h2', {}, 'Learn words with cards'), el('p', {}, 'Start with the commonest ones, or bring your cards from the computer.'),
       el('button', { onclick: () => tab('train') }, 'Begin')));
   }
-  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. Keeping it in step with your computer comes next, and then practice and notes.'));
+  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. Practice comes next, and then notes.'));
   return { title: 'Scriptorium', page: out };
 }
 
@@ -180,16 +191,26 @@ async function keepApp() {
   if (!ours()) await Promise.race([taken, new Promise(done => setTimeout(done, 3000))]);        // (so that Python comes from there)
 }
 
+const STEP = 5 * 60e3;
+let stepped = 0;
+/** Keep in step with a computer, if it's through Dropbox and this is a good moment: not while cards are being answered. */
+function keepStep() {
+  if (!app.ready || !app.step.dropbox || now.at === 'review' && document.visibilityState === 'visible') return;
+  stepped = Date.now();
+  send('step').catch(() => { /* (the page about it says what's wrong) */ });
+}
+
 async function start(take = false) {
   app.ready = false;
   try {
     const its = await (app.begun = begin(take));
-    Object.assign(app, { here: its.here, packs: its.packs, version: its.version, ready: true, took: its.took });
+    Object.assign(app, { here: its.here, packs: its.packs, version: its.version, ready: true, took: its.took, step: its.step });
     kept.set('here', app.here);
     app.say('');
     await app.dayNow();
     redraw();
     setTimeout(() => { if (app.ready) ask('daily_copy').catch(() => {}); }, 20000);
+    if (!await cameBack()) setTimeout(keepStep, 1500);
     for (const p of its.packs) if (p.came && !p.coming) send('get', { name: p.name }).catch(() => {});      // (it was broken off: go on with it)
   } catch (e) {
     if (e.name === 'Elsewhere') app.say(e.message, el('button', { onclick: () => start(true) }, 'Use it here'));
@@ -200,7 +221,13 @@ async function start(take = false) {
   }
 }
 
-listen(({ pack: its, here, elsewhere, texts, gone, reading, catalogue }) => {
+listen(({ pack: its, here, elsewhere, texts, gone, reading, catalogue, step, cards }) => {
+  if (step) {
+    const was = app.step;
+    app.step = step;
+    if (now.at === 'today' && (was.older !== step.older || was.lost !== step.lost)) redraw();
+  }
+  if (cards) { app.dayNow().then(() => { if (AFTER_STEP.includes(now.at)) redraw(); }, () => {}); }
   if (gone) app.gone(texts);
   if (reading) app.readings.set(reading.urn, reading);
   if (texts !== undefined) app.readings.delete(texts);
@@ -225,6 +252,11 @@ addEventListener('popstate', () => {
   show(history.state ?? { at: 'today', tab: 'today', deep: 0 }, true);
 });
 addEventListener('pagehide', keepPlace);
+document.addEventListener('visibilitychange', () => {        // (what's been done goes to the computer as the app is put away)
+  if (document.visibilityState === 'hidden') keepStep(); else if (Date.now() - stepped > STEP) setTimeout(keepStep, 1000);
+});
+setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - stepped > STEP) keepStep(); }, 30e3);
+addEventListener('online', () => setTimeout(keepStep, 2000));
 document.addEventListener('visibilitychange', () => {        // (it may be another day)
   if (document.visibilityState === 'visible' && app.ready && ['today', 'train'].includes(now.at)) redraw();
 });

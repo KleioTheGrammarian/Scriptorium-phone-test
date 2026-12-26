@@ -7,12 +7,13 @@ const HOME = 'https://github.com/KleioTheGrammarian/Language-Scriptorium';
 export function more() {
   const place = (at, picture, title, about) => el('li', {}, el('button.places', { onclick: () => app.go({ at }) }, icon(picture),
     el('span', {}, el('div', {}, title), el('div.small', {}, about)), icon('on')));
-  const n = app.packs.filter(p => p.here).length;
+  const its = app.packs.filter(p => p.kind === 'dictionary');
   return {
     title: 'More',
     page: [app.top('More', false), el('ul.list', {},
-      place('packs', 'book', 'Dictionaries', app.ready ? `${n} of ${app.packs.length} are on your phone` : 'What’s on your phone'),
+      place('packs', 'book', 'Dictionaries', app.ready ? `${its.filter(p => p.here).length} of ${its.length} are on your phone` : 'What’s on your phone'),
       place('rules', 'cards', 'Cards', 'New ones a day, typed answers, how much to remember'),
+      place('together', 'together', 'Phone and computer', 'Your cards, answers and marks the same on both'),
       place('copies', 'copy', 'Copies of your cards', 'Keep one safe, or open one from your computer'),
       place('looks', 'brush', 'Appearance', 'Dark or light, and how large the text is'),
       place('about', 'about', 'About Scriptorium', 'Whose work is in it, and which version this is'))],
@@ -43,7 +44,8 @@ export function about() {
     title: 'About',
     page: [app.top('About Scriptorium'),
       el('p.lead', {}, 'Scriptorium is a free program for reading ancient Greek and Latin. This is its phone app, as far as it’s built.'),
-      el('section', {}, el('h2', {}, 'Your data'), el('p.small', {}, 'What you look up, read and learn stays on your phone. The app sends nothing about you anywhere. '
+      el('section', {}, el('h2', {}, 'Your data'), el('p.small', {}, 'What you look up, read and learn stays on your phone, and the app sends nothing about you anywhere, unless you connect Dropbox: then your cards, answers, '
+        + 'marks and own texts go into your own Dropbox, to be the same on your computer. '
         + 'The English translations, and texts that aren’t ready-made, are fetched from GitHub, which sees that somebody asked for them.')),
       el('section', {}, el('h2', {}, 'Whose work is in it'), app.packs.filter(p => p.kind !== 'text').map(p => el('p.small', { style: { margin: '0 0 .7rem' } },
         el('b', {}, p.title.split(' · ')[0]), `: ${p.credit}. `, link(p.link, p.license))),

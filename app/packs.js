@@ -20,7 +20,7 @@ export function packs() {
 }
 
 /** Some of them with one button, for the first page. */
-export function together(title, about, names) {
+export function pair(title, about, names) {
   const box = el('div.card', { 'data-packs': names.join(' ') }), draw = () => {
     const its = app.packs.filter(p => names.includes(p.name)), all = its.reduce((n, p) => n + p.packed, 0);
     const came = its.reduce((n, p) => n + (p.here ? p.packed : p.came), 0), wrong = its.find(p => p.trouble)?.trouble, bar = box.querySelector('progress');
@@ -87,7 +87,7 @@ function doing(p) {
 
 /** A button that asks once more before it does something. */
 export function sure(button, then, says = 'Really delete?') {
-  if (button.dataset.sure) { then(); return; }
+  if (button.dataset.sure) { then(button); return; }
   const was = button.textContent;
   button.dataset.sure = 'yes';
   button.textContent = says;

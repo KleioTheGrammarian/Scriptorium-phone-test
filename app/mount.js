@@ -66,7 +66,10 @@ export function mount(FS, files, at) {
   FS.mkdirTree(at);
   const root = FS.mount({ mount: () => shown(null, '/', files.root) }, {}, at);
   return {
-    /** A file in the first folder was made, replaced or removed, and not by Python, which remembers files by their names. */
-    changed(name) { try { FS.hashRemoveNode(FS.lookupNode(root, name)); } catch { /* (it's gone) */ } },
+    /** A file was made, replaced or removed, and not by Python, which remembers files by their names. */
+    changed(path) {
+      const names = path.split('/');
+      try { FS.hashRemoveNode(names.reduce((up, name) => FS.lookupNode(up, name), root)); } catch { /* (it's gone) */ }
+    },
   };
 }
