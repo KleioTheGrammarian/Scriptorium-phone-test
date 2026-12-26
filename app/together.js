@@ -36,9 +36,10 @@ async function connect(code) {
   app.again();
 }
 
-/** Dropbox's own page to sign in on. It comes back to the app, or shows a code to be copied. */
+/** Dropbox's own page to sign in on. It comes back to the app, or shows a code to be copied. (The address is the app's without its
+ * last slash, as it's written down at Dropbox, which wants it the same to the letter. The site adds the slash.) */
 async function toDropbox(code) {
-  const { address, ...how } = await signIn(about, code ? '' : new URL('./', location.href).href);
+  const { address, ...how } = await signIn(about, code ? '' : new URL('./', location.href).href.replace(/\/$/, ''));
   kept.set('dropbox', how);
   if (!code || !window.open(address, '_blank', 'noopener')) location.href = address;
 }
