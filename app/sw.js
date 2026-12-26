@@ -2,15 +2,23 @@
 // to. maintenance/build_phone.py writes in here what there is. A new build is fetched beside the one in use, taking over what hasn't
 // changed, and is used from the next start on: never half of one and half of the other. The dictionaries aren't kept here: they're
 // among the phone's files (worker.js).
-const BUILD = "f57e620104";
+const BUILD = "7fd89980f1";
 const KEEP = {
  "app.js": [
-  "sha256-lV4S9/RI7cKkxltrXYW9d91OttlkzdFKJ34Ddu/dz2Q=",
-  10848
+  "sha256-pHdDoZEfjWMqR1Ne2gLc4Doqj+eAVZ1P/uRM5YRfhr0=",
+  12531
+ ],
+ "cards.js": [
+  "sha256-37nUADQkCOq0MBRDegyZL95Ikotbo3qPPp8POfZRe4s=",
+  18912
+ ],
+ "copies.js": [
+  "sha256-a0sqDuAcLJrev2z68IK5NRQRQSVUIMmAqxI+wg/zaHU=",
+  4110
  ],
  "core.zip": [
-  "sha256-VN/15GPbsnnFv6+dwYiJzhLQiDNWq91WDQ9DLsyDeXg=",
-  2287536
+  "sha256-44Skdv2VlpvjME8g5sL0OVqP0pZqbBUbNycgH7w+79Y=",
+  2378668
  ],
  "files.js": [
   "sha256-YGLq3ktWI0J0DfgI3HjOmx4ERAebou74kNEJMPaEIBc=",
@@ -19,6 +27,10 @@ const KEEP = {
  "fonts.css": [
   "sha256-+IbBSdfov4/dfqIm1aSthU83dNGxm36Uw0E2rdGLkYo=",
   41
+ ],
+ "greek.js": [
+  "sha256-4fJ+ryjA0idU64KwvelNGdzhLHGG5JBZfAKwUgz48Wk=",
+  3635
  ],
  "icon-180.png": [
   "sha256-HXkIz2OaCX62DOB3dHZtFY/xM4Sq/ugbm40gTLlCFsk=",
@@ -33,28 +45,28 @@ const KEEP = {
   3263
  ],
  "index.html": [
-  "sha256-0moXUAxHHPPd3U4B1mmhONaQi1eQ+agf7tvxjpNNAOg=",
-  1279
+  "sha256-u/4z5Bzm8RlJ53fzGEIGeCeiQYOINWzcVHCaAnBKrP8=",
+  1285
  ],
  "manifest.webmanifest": [
   "sha256-LjxnE7h25p9nMeSXa58zUQFq2Ic9jNQ2PREvzZVBAH4=",
   436
  ],
  "more.js": [
-  "sha256-s5LStVv82/yzHD0W03r6GXeUn3B7HLx9F8f9acheHxI=",
-  3440
+  "sha256-uc8x3uQuZbmfhU/d9mTF4KkB83THwh0rrSl7bd1u6S0=",
+  4021
  ],
  "mount.js": [
   "sha256-7e65TdUpxmoVOhEQbx5boujkmnVlJmSX+6I8OfJ7n7E=",
   3608
  ],
  "packs.js": [
-  "sha256-WvrBO/xOnY1CDrHf2iNsOKBvFb1LfboiukCI30lz7CM=",
-  4970
+  "sha256-HlTlcY/8M9H7ECcMZZ0iFG5+d4qGForLnVLBvpt73kY=",
+  4991
  ],
  "parts.js": [
-  "sha256-qdoH80vI0qIDDpFtOzTIN1RgIkZ9vXV0b+dZADoUbc4=",
-  2980
+  "sha256-+jNXn+NFQ+O8Y1tTtyRotk9cyF1UPCEpEwYv8DSW4XY=",
+  3143
  ],
  "python.js": [
   "sha256-o7c+0dETjoM5uagurS6vcR8o1tZhjBoXEtpPoJOxXMo=",
@@ -80,21 +92,25 @@ const KEEP = {
   "sha256-K9M5ShRb+75bvJ2darkTaru5hsb+9sFCs6KWIieqXCg=",
   2545550
  ],
+ "review.js": [
+  "sha256-IV6uFx7O7NMuVtSIprESKFCVyNK+n7eCJ3c6pIXnbBc=",
+  8342
+ ],
  "style.css": [
-  "sha256-zJ1LZ/euy2846TNjGcL6e03D8w6w86jrz1ntJKNr4qM=",
-  7980
+  "sha256-C2eml/FSboCEdDtSQ5aeowda5aofz0AWNgZAJlv4XRU=",
+  13827
  ],
  "theme.js": [
   "sha256-xnCvBVGoTNWUk+TYDvLbxOl1LSgLOkbZkcE3MiDoexk=",
   1019
  ],
  "words.js": [
-  "sha256-yazDNI0QqytzefLwuNFuQNqNbUKDfrXCtHhrBvyqP7c=",
-  10496
+  "sha256-dOjrwCtLacFGIlQgSJ5Ghv8UQ03efS8xDhnvZissCqg=",
+  10857
  ],
  "worker.js": [
-  "sha256-YNYJoErVHtgkTfZWLeYEZt47xV6hMxe2Kwk1dU20ECg=",
-  9437
+  "sha256-zGKUtCoTP/A977h4BMlq+Xp7znQRNQ9UmY04LlGFxO4=",
+  10591
  ],
  "dictionaries/all.json": [
   "sha256-faqnzNCnBz7rbqltD5jEXOUK7cRwXTLI5nPDKvPa5nw=",

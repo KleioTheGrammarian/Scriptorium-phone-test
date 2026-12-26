@@ -136,6 +136,14 @@ function drawn(its, state) {
     if (its.near.length) out.push(el('h2', {}, 'Close to it'), el('ul.list', {}, its.near.map(h => row(h, '', go(h)))));
     return out;
   }
+  out.push(el('div.row.actions', {}, el('button', { onclick: async e => {
+    e.target.disabled = true;
+    try {
+      const got = await ask('offer', { word: its.entries[0].head });
+      app.go(got.have ? { at: 'card', card: got.have } : { at: 'card', ...got });
+    } catch (x) { app.say(x.message); }
+    e.target.disabled = false;
+  } }, 'Make a card')));
   for (const e of its.entries) {
     const parts = e.senses.map((s, i) => el('div.sense', { style: { '--deep': Math.min(s.level, 3) } },
       s.label && el('span.n', {}, s.label), text(s.runs, its.lang, !i)));

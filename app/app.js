@@ -1,15 +1,19 @@
 // The app: its five parts, going from page to page and back, and what's said at the top about downloads and new versions.
+import { card, catchup, deck, duty, rules, stats, train } from './cards.js';
+import { copies, daysSince } from './copies.js';
 import { more, about, looks } from './more.js';
 import { coming, packs, together } from './packs.js';
 import { el, fill, icon, kept } from './parts.js';
-import { begin, forget, listen, send } from './python.js';
+import { ask, begin, forget, listen, send } from './python.js';
+import { review } from './review.js';
 import { entry, find, lately } from './words.js';
 
 const TABS = { today: 'Today', read: 'Read', train: 'Train', notes: 'Notes', more: 'More' };
-const PAGES = { today, read: () => soon('read'), train: () => soon('train'), notes: () => soon('notes'), more, find, entry, packs, looks, about };
+const PAGES = {
+  today, read: () => soon('read'), train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
+};
 const SOON = {
   read: ['Read', 'Your texts will be here: Greek and Latin with every word to tap, your translations beside them, and scansion.'],
-  train: ['Train', 'Your cards will be here, and the exercises: sentences, forms, scansion, letters.'],
   notes: ['Notes', 'Your notes and graphs will be here.'],
 };
 const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -19,7 +23,7 @@ let now = null, again = null, watching = [], install = null, touched = false;
 
 /** What the pages share. */
 export const app = {
-  here: { grc: [], la: [] }, packs: [], version: '', ready: false, begun: null, build: '',
+  here: { grc: [], la: [] }, packs: [], version: '', ready: false, begun: null, day: null,
 
   /** Go to a page. The one before is there again with the phone's own way back. */
   go(state) {
@@ -29,12 +33,17 @@ export const app = {
   },
   /** Put another page in this one's place. */
   swap(state) { history.replaceState({ tab: now.tab, deep: now.deep, ...state }, ''); show(history.state); },
+  /** Go back to the page before, or to the first of this part. */
+  leave() { if (now.deep) history.back(); else app.swap({ at: now.tab ?? 'today' }); },
+  /** What there is to do today has changed. */
+  setDay(day) { app.day = day; if (['today', 'train'].includes(now.at)) redraw(); },
+  async dayNow() { if (app.ready) app.day = await ask('today'); },
   /** Keep something of this page for when somebody comes back to it. */
   remember(its) { Object.assign(now, its); history.replaceState(now, ''); },
   /** What's shown now is all there: go to where it was left. */
   settled() { if (now.y) scrollTo({ top: now.y, behavior: 'instant' }); },
 
-  back: () => el('button.icon', { 'aria-label': 'Back', onclick: () => now.deep ? history.back() : app.swap({ at: now.tab ?? 'today' }) }, icon('back')),
+  back: () => el('button.icon', { 'aria-label': 'Back', onclick: () => app.leave() }, icon('back')),
   finder: () => el('button.icon', { 'aria-label': 'Look up a word', onclick: () => app.go({ at: 'find' }) }, icon('find')),
   top: (title, back = true) => el('div.top', {}, back && app.back(), el('h1', { tabindex: -1 }, title), app.finder()),
 
@@ -55,6 +64,7 @@ function show(state, back = false) {
   document.body.classList.remove('typing');
   const its = (PAGES[state.at] ?? today)(state);
   again = its.again;
+  document.body.classList.toggle('whole', !!its.whole);
   fill(page, its.page);
   document.title = its.title === 'Scriptorium' ? its.title : `${its.title} · Scriptorium`;
   for (const b of tabs.children) if (b.dataset.tab === (state.tab ?? state.at)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -82,6 +92,13 @@ function today() {
       el('button', { onclick: () => { kept.set('stay', true); show(now); } }, 'Go on in Safari')));
     return { title: 'Scriptorium', page: out };
   }
+  const day = el('div', {}, duty(app.day)), days = daysSince();
+  if (app.ready) app.dayNow().then(() => fill(day, duty(app.day)), () => {});
+  out.push(day);
+  if (app.day?.total && days > 7) {
+    out.push(el('div.card', {}, el('h2', {}, 'Save a copy of your cards'), el('p', {}, `They’re only on this phone. The last copy was ${days} days ago.`),
+      el('button', { onclick: () => app.go({ at: 'copies' }) }, 'Save one')));
+  }
   if (app.ready && none) {
     out.push(el('p.lead', {}, 'Start with a dictionary. It stays on your phone and needs no internet, and you can look up any form you meet.'),
       together('Greek', 'LSJ, the great Greek–English dictionary, and the forms of the words.', ['lsj', 'greek-forms']),
@@ -95,7 +112,11 @@ function today() {
         el('button.plain', { onclick: () => { kept.set('stay', true); show(now); } }, 'Not now'))));
   }
   out.push(el('section', {}, lately()));
-  if (app.ready && !none) out.push(el('p.small', {}, 'This is the beginning of the phone app. Texts, cards and notes come next, one after another.'));
+  if (app.day && !app.day.total) {
+    out.push(el('div.card', {}, el('h2', {}, 'Learn words with cards'), el('p', {}, 'Start with the commonest ones, or bring your cards from the computer.'),
+      el('button', { onclick: () => tab('train') }, 'Begin')));
+  }
+  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. Texts and notes come next.'));
   return { title: 'Scriptorium', page: out };
 }
 
@@ -144,7 +165,9 @@ async function start(take = false) {
     Object.assign(app, { here: its.here, packs: its.packs, version: its.version, ready: true, took: its.took });
     kept.set('here', app.here);
     app.say('');
+    await app.dayNow();
     redraw();
+    setTimeout(() => { if (app.ready) ask('daily_copy').catch(() => {}); }, 20000);
     for (const p of its.packs) if (p.came && !p.coming) send('get', { name: p.name }).catch(() => {});      // (it was broken off: go on with it)
   } catch (e) {
     if (e.name === 'Elsewhere') app.say(e.message, el('button', { onclick: () => start(true) }, 'Use it here'));
@@ -167,7 +190,12 @@ for (const what of ['pointerdown', 'keydown']) addEventListener(what, () => { to
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (now.at === 'today' && !touched) show(now); });
 addEventListener('popstate', () => show(history.state ?? { at: 'today', tab: 'today', deep: 0 }, true));
 addEventListener('pagehide', keepPlace);
+document.addEventListener('visibilitychange', () => {        // (it may be another day)
+  if (document.visibilityState === 'visible' && app.ready && ['today', 'train'].includes(now.at)) redraw();
+});
 history.scrollRestoration = 'manual';
+// (an iPhone's page stays as high as it was when the keyboard comes up, and only what can be seen of it gets smaller)
+visualViewport?.addEventListener('resize', () => document.documentElement.style.setProperty('--room', `${visualViewport.height}px`));
 tabs.append(...Object.entries(TABS).map(([name, title]) => el('button', { 'data-tab': name, onclick: () => tab(name) }, icon(name), title)));
 app.begun = new Promise(() => {});
 show(history.state ?? { at: 'today', tab: 'today', deep: 0 });

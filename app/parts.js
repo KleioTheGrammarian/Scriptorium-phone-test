@@ -23,6 +23,7 @@ const LINES = {
   today: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', read: 'M12 6c-2-2-5-2-8-1.5V19c3-.5 6-.5 8 1.5 2-2 5-2 8-1.5V4.5C17 4 14 4 12 6zM12 6v14',
   train: 'M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10', notes: 'M7 9l4 6M16.5 9l-3 6M7 7h7', more: 'M5 7h14M5 12h14M5 17h14',
   find: 'M4 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M16 16l4.5 4.5', back: 'M15 5l-7 7 7 7', on: 'M9 5l7 7-7 7',
+  close: 'M6 6l12 12M18 6L6 18', pen: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3', cards: 'M4 8h12v11H4zM8 8V5h12v11h-4', copy: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14',
   book: 'M6 4h12v16H6zM9 4v16', brush: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16', about: 'M12 11v6M12 7.5v.1M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
 };
 const DOTS = { notes: [[6, 7], [17, 7], [12, 17]] };

@@ -6,7 +6,8 @@ import { mount } from './mount.js';
 
 const PYODIDE = new URL('python/', import.meta.url).href, FOLDER = 'scriptorium';
 const others = new BroadcastChannel('scriptorium'), pause = ms => new Promise(done => setTimeout(done, ms));
-let files, py, seen, ask, goOn, letGo, packs = [], due = 0;
+const later = new Map();                               // questions whose answer takes a while: their numbers, and who waits for it
+let files, py, seen, ask, goOn, said, letGo, packs = [], due = 0;
 
 // ---------------------------------------------------------------- the files
 /** Only one window can have the files. `take`: have the others give them up. */
@@ -55,10 +56,18 @@ async function python() {
 function beside() {
   if (due) return;
   const wait = goOn();
+  if (later.size) {
+    for (const { n, ok, no } of JSON.parse(said())) {
+      const [done, trouble] = later.get(n) ?? [];
+      later.delete(n);
+      if (no) trouble?.(new Error(no)); else done?.(ok);
+    }
+  }
   if (wait === undefined || wait === null) return;
   due = setTimeout(async () => { due = 0; if (!files) return; beside(); await files.settle(); }, Math.max(0, wait * 1000));
 }
 
+/** Ask the core something, whose answer is there at once. */
 function asked(what, its = {}) { return JSON.parse(ask(what, JSON.stringify(its))); }
 
 // ---------------------------------------------------------------- downloads
@@ -152,17 +161,37 @@ const does = {
       fetch('dictionaries/all.json').then(r => r.json())]);
     seen = mount(py.FS, files, '/data');
     const phone = py.runPython("from scriptorium.phone.asked import Phone; Phone('/data')");
-    [ask, goOn] = [phone.ask, phone.go_on];
+    [ask, goOn, said] = [phone.ask, phone.go_on, phone.said];
     const { version, here } = asked('start');
     beside();
     await files.settle();
     return { version, here, packs: packs.map(state), took: performance.now() - t };
   },
   async ask({ what, its }) {
-    const answer = asked(what, its);
+    const answer = asked(what, its), wait = answer?.later && new Promise((done, no) => later.set(answer.later, [done, no]));
     beside();
     await files.settle();
-    return answer;
+    return wait || answer;
+  },
+  /** A file of the phone's, to give away. */
+  file({ path }) {
+    const f = files.find(path), b = new Uint8Array(f.size);
+    files.read(f, b, 0);
+    return b;
+  },
+  /** A file from elsewhere, put among the phone's. */
+  async take({ name, blob }) {
+    const had = files.find(name);
+    if (had) { files.remove(had); seen.changed(name); }
+    const f = files.make(files.root, name);
+    let at = 0;
+    for (const from = blob.stream().getReader(); ;) {
+      const { done, value } = await from.read();
+      if (done) break;
+      at += files.write(f, value, at);
+    }
+    files.sync(f);
+    await files.settle();
   },
   async get({ name }) {
     const pack = packs.find(p => p.name === name), { quota = Infinity, usage = 0 } = await navigator.storage.estimate?.() ?? {};

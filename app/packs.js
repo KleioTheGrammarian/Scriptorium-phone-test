@@ -14,7 +14,8 @@ export function packs() {
   return {
     title: 'Dictionaries',
     page: [app.top('Dictionaries'), el('p.lead', {}, 'What you download stays on your phone and needs no internet.'),
-      !app.ready && el('p.small', {}, 'One moment…'), app.ready && Object.entries(LANGS).map(([lang, name]) => el('section', {}, el('h2', {}, name), app.packs.filter(p => p.lang === lang).map(p => pack(p.name)))), room],
+      !app.ready && el('p.small', {}, 'One moment…'), app.ready && Object.entries(LANGS).map(([lang, name]) =>
+        el('section', {}, el('h2', {}, name), app.packs.filter(p => p.lang === lang).map(p => pack(p.name)))), room],
   };
 }
 
@@ -84,10 +85,10 @@ function doing(p) {
 }
 
 /** A button that asks once more before it does something. */
-export function sure(button, then) {
+export function sure(button, then, says = 'Really delete?') {
   if (button.dataset.sure) { then(); return; }
   const was = button.textContent;
   button.dataset.sure = 'yes';
-  button.textContent = 'Really delete?';
+  button.textContent = says;
   setTimeout(() => { delete button.dataset.sure; button.textContent = was; }, 4000);
 }
