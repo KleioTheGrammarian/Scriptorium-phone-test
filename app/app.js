@@ -5,21 +5,23 @@ import { more, about, looks } from './more.js';
 import { coming, packs, together } from './packs.js';
 import { el, fill, icon, kept } from './parts.js';
 import { ask, begin, forget, listen, send } from './python.js';
+import { reader } from './reader.js';
 import { review } from './review.js';
+import { goOn, read, saved, texts } from './texts.js';
 import { entry, find, lately } from './words.js';
 
 const TABS = { today: 'Today', read: 'Read', train: 'Train', notes: 'Notes', more: 'More' };
 const PAGES = {
-  today, read: () => soon('read'), train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
+  today, read, reader, texts, saved, train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
 };
 const SOON = {
-  read: ['Read', 'Your texts will be here: Greek and Latin with every word to tap, your translations beside them, and scansion.'],
   notes: ['Notes', 'Your notes and graphs will be here.'],
 };
 const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const ownWindow = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const page = document.getElementById('page'), tabs = document.getElementById('tabs'), status = document.getElementById('status');
 let now = null, again = null, watching = [], install = null, touched = false;
+let onTop = null, returning = false;                   // what closes the thing that's on top of the page; whether the way back is being taken for it
 
 /** What the pages share. */
 export const app = {
@@ -27,9 +29,21 @@ export const app = {
 
   /** Go to a page. The one before is there again with the phone's own way back. */
   go(state) {
+    if (returning) { addEventListener('popstate', () => app.go(state), { once: true }); return; }
     keepPlace();
-    history.pushState({ tab: now.tab, ...state, deep: (now.deep ?? 0) + 1 }, '');
+    history[onTop ? 'replaceState' : 'pushState']({ tab: now.tab, ...state, deep: (now.deep ?? 0) + 1 }, '');
     show(history.state);
+  },
+  /** Something is on top of the page now. The phone's own way back closes it, with `close`, before it leaves the page. */
+  over(close) {
+    if (!onTop && !returning) { keepPlace(); history.pushState(now, ''); }
+    onTop = close;
+  },
+  /** It's been closed. */
+  notOver() {
+    if (!onTop) return;
+    onTop = null;
+    if (!returning) { returning = true; history.back(); }
   },
   /** Put another page in this one's place. */
   swap(state) { history.replaceState({ tab: now.tab, deep: now.deep, ...state }, ''); show(history.state); },
@@ -60,6 +74,7 @@ function keepPlace() { if (now) { now.y = scrollY; history.replaceState(now, '')
 /** Draw a page. `back`: somebody has come back to it, and wants to see it rather than type in it. */
 function show(state, back = false) {
   now = state;
+  onTop = null;
   watching = [];
   document.body.classList.remove('typing');
   const its = (PAGES[state.at] ?? today)(state);
@@ -94,7 +109,7 @@ function today() {
   }
   const day = el('div', {}, duty(app.day)), days = daysSince();
   if (app.ready) app.dayNow().then(() => fill(day, duty(app.day)), () => {});
-  out.push(day);
+  out.push(day, goOn());
   if (app.day?.total && days > 7) {
     out.push(el('div.card', {}, el('h2', {}, 'Save a copy of your cards'), el('p', {}, `They’re only on this phone. The last copy was ${days} days ago.`),
       el('button', { onclick: () => app.go({ at: 'copies' }) }, 'Save one')));
@@ -116,7 +131,7 @@ function today() {
     out.push(el('div.card', {}, el('h2', {}, 'Learn words with cards'), el('p', {}, 'Start with the commonest ones, or bring your cards from the computer.'),
       el('button', { onclick: () => tab('train') }, 'Begin')));
   }
-  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. Texts and notes come next.'));
+  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. More texts, and notes, come next.'));
   return { title: 'Scriptorium', page: out };
 }
 
@@ -178,7 +193,11 @@ async function start(take = false) {
   }
 }
 
-listen(({ pack: its, here, elsewhere }) => {
+listen(({ pack: its, here, elsewhere, texts, gone }) => {
+  if (texts !== undefined) {                           // (one has come, or gone)
+    if (gone && kept.get('reading', null)?.urn === texts) kept.set('reading', null);
+    if (['read', 'today'].includes(now.at)) redraw();
+  }
   if (its) app.packs = app.packs.map(p => p.name === its.name ? its : p);
   if (here) { app.here = here; kept.set('here', here); forget(); if (now.at !== 'packs') redraw(); }                 // (that one changes by itself)
   if (elsewhere) { app.ready = false; app.say('Scriptorium is open in another window now.', el('button', { onclick: () => start(true) }, 'Use it here')); }
@@ -188,7 +207,16 @@ listen(({ pack: its, here, elsewhere }) => {
 
 for (const what of ['pointerdown', 'keydown']) addEventListener(what, () => { touched = true; }, { once: true, capture: true });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (now.at === 'today' && !touched) show(now); });
-addEventListener('popstate', () => show(history.state ?? { at: 'today', tab: 'today', deep: 0 }, true));
+addEventListener('popstate', () => {
+  if (returning || onTop) {
+    const close = onTop, mine = returning;
+    [onTop, returning] = [mine ? close : null, false];
+    history.replaceState(now, '');                     // (the page may have gone on since)
+    if (!mine) close(); else if (close) history.pushState(now, '');
+    return;
+  }
+  show(history.state ?? { at: 'today', tab: 'today', deep: 0 }, true);
+});
 addEventListener('pagehide', keepPlace);
 document.addEventListener('visibilitychange', () => {        // (it may be another day)
   if (document.visibilityState === 'visible' && app.ready && ['today', 'train'].includes(now.at)) redraw();

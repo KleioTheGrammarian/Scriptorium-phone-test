@@ -8,73 +8,73 @@
   "credit": "Perseus Digital Library, Tufts University",
   "license": "Creative Commons Attribution-ShareAlike 4.0",
   "link": "https://github.com/PerseusDL/lexica",
-  "version": "ecc0c3012ae6",
+  "version": "cec2fea2b27d",
   "size": 51769344,
   "part": 4194304,
-  "packed": 33796315,
+  "packed": 33790479,
   "parts": [
    {
-    "name": "lsj-ecc0c3012ae6-01.bin",
-    "packed": 2849169,
-    "sum": "8d0748a495558987882049fd52dc4484a5ed163298320be280252bc896962372"
+    "name": "lsj-cec2fea2b27d-01.bin",
+    "packed": 2848504,
+    "sum": "0375e4940b6d6d7834320137284d76ff5a9c02c2eb0c39d69917d45402b7bbaa"
    },
    {
-    "name": "lsj-ecc0c3012ae6-02.bin",
-    "packed": 2902756,
-    "sum": "dd3e20465bca6b51e4087327e85c996da07e48bbfaa43b98b912485838c1f0e5"
+    "name": "lsj-cec2fea2b27d-02.bin",
+    "packed": 2901972,
+    "sum": "6d80ea891a915bea399b36ad885c3c304a45aaf15737936d6f968d833f61e263"
    },
    {
-    "name": "lsj-ecc0c3012ae6-03.bin",
-    "packed": 2888546,
-    "sum": "8e0aa39da6e8d6b3d2f84bf5eb8c054a32c35107608d0c8804ce2616f7a0b715"
+    "name": "lsj-cec2fea2b27d-03.bin",
+    "packed": 2888080,
+    "sum": "8486af407011ca3e653721cb85f6399c8c1d8224b1fbf9c90be23295ecd2f590"
    },
    {
-    "name": "lsj-ecc0c3012ae6-04.bin",
-    "packed": 2951170,
-    "sum": "f41fbe36c465dab8710818e1cef5d47708ce04b41061ba270672c34744c573f4"
+    "name": "lsj-cec2fea2b27d-04.bin",
+    "packed": 2950603,
+    "sum": "06a8bb162e9ecd2d014c4e0a8011017299aec1d3db92e27152f5072a2d9eea40"
    },
    {
-    "name": "lsj-ecc0c3012ae6-05.bin",
-    "packed": 2978315,
-    "sum": "c66e96b95d354e1fac6650095b32d3161180006506a4e9ce57b0754eae47fba0"
+    "name": "lsj-cec2fea2b27d-05.bin",
+    "packed": 2977784,
+    "sum": "a232ee5d3a10cb9d8b8500d713a614d5a1dac92869939a50bb1f0ab6cf6cd1f5"
    },
    {
-    "name": "lsj-ecc0c3012ae6-06.bin",
-    "packed": 2954065,
-    "sum": "1e4f14257b20d10ef856bbe4cae5a4f8d8b465cdd1d070e2ff52b7d9e412363b"
+    "name": "lsj-cec2fea2b27d-06.bin",
+    "packed": 2953526,
+    "sum": "302fe58fc8c640163dc0498239d62571dfb26b341aa18e0bd43ed979d7ddb791"
    },
    {
-    "name": "lsj-ecc0c3012ae6-07.bin",
-    "packed": 2929051,
-    "sum": "afd5a8f6c84d8c7e1620f497bb82074a573d3f9a7b72f7a145ba8bf1b5caf093"
+    "name": "lsj-cec2fea2b27d-07.bin",
+    "packed": 2928510,
+    "sum": "5bbab217351385d56f4a0abbfb5a6b7a0c1f58e4c5bc6d4913f929c73f3e33a3"
    },
    {
-    "name": "lsj-ecc0c3012ae6-08.bin",
-    "packed": 2894161,
-    "sum": "f36236a61b3b24843d1abf10cc0efb477ebcda3e4058addb78ae88fbd98990cd"
+    "name": "lsj-cec2fea2b27d-08.bin",
+    "packed": 2893712,
+    "sum": "1fde2b955ad115b8f86a91cdbed473868fcb2b7dddbe70093761d7072046457c"
    },
    {
-    "name": "lsj-ecc0c3012ae6-09.bin",
-    "packed": 2942883,
-    "sum": "63a7d9838a7443416cad2a78fdc78221970957f0a17159c6a617a16b6a7dc065"
+    "name": "lsj-cec2fea2b27d-09.bin",
+    "packed": 2942485,
+    "sum": "a321a0adfb7d22f4ee78adaab6f2b8d4eb203d85afe82c1a03e57366e5f948eb"
    },
    {
-    "name": "lsj-ecc0c3012ae6-10.bin",
-    "packed": 2974364,
-    "sum": "a371f59068c6f572c098679bdf3ea2852255cb509fa1c5f33fb10e3225084792"
+    "name": "lsj-cec2fea2b27d-10.bin",
+    "packed": 2973985,
+    "sum": "76c63f10a6477277d878ee1aa502d95870a4a77c1412563cc7c016e3a3289bf6"
    },
    {
-    "name": "lsj-ecc0c3012ae6-11.bin",
-    "packed": 2612661,
-    "sum": "8f6e9f4880cbae068d6523ffaa70705e9dc2e9366fc00dbfaecd50c132d03e72"
+    "name": "lsj-cec2fea2b27d-11.bin",
+    "packed": 2612144,
+    "sum": "ac67974a8b1d3fed6ed4a46b0386bb4f2b824f92538d79852e6aa12f563e7abf"
    },
    {
-    "name": "lsj-ecc0c3012ae6-12.bin",
+    "name": "lsj-cec2fea2b27d-12.bin",
     "packed": 1415809,
     "sum": "cf95e074c3834e97c1e0469a47c83d351208e19531949b69ae36b44d5662d72a"
    },
    {
-    "name": "lsj-ecc0c3012ae6-13.bin",
+    "name": "lsj-cec2fea2b27d-13.bin",
     "packed": 503365,
     "sum": "916cde1a9a8d762f131736cee6976d2d0eacd02738cb6a46c12314d9b3a16b2d"
    }

@@ -113,6 +113,15 @@ export function entry(state) {
   return { title: state.word, focus: title, page: [el('div.top', {}, app.back(), title, app.finder()), chips, body] };
 }
 
+/** A word's entry in a box of another page: the reader's sheet. The words in it can be tapped there too. */
+export async function into(box, word) {
+  fill(box, el('p.small', {}, 'One moment…'));
+  try {
+    const its = await ask('entry', { word }, true);
+    fill(box, its.name && el('p.small', {}, its.name), drawn(its, { word }, true));
+  } catch (e) { fill(box, app.trouble(e)); }
+}
+
 /** The dictionaries that have the word, to change between. */
 function others(state, its) {
   if (!its.also.length) return its.name ? [el('p.small.which', {}, its.name)] : [];
@@ -121,7 +130,7 @@ function others(state, its) {
     el('button', { 'aria-pressed': String(d.dict === its.dict), onclick: () => app.swap({ at: 'entry', word: its.entries[0]?.head ?? its.word, dict: d.dict }) }, d.name)))];
 }
 
-function drawn(its, state) {
+function drawn(its, state, inside = false) {
   if (!app.here[its.lang].length) return missing(its.lang);
   const out = [], from = state.from ?? (its.forms.length ? its.word : ''), go = head => () => app.go({ at: 'entry', word: head });
   if (from && its.entries.length) {
@@ -136,7 +145,7 @@ function drawn(its, state) {
     if (its.near.length) out.push(el('h2', {}, 'Close to it'), el('ul.list', {}, its.near.map(h => row(h, '', go(h)))));
     return out;
   }
-  out.push(el('div.row.actions', {}, el('button', { onclick: async e => {
+  if (!inside) out.push(el('div.row.actions', {}, el('button', { onclick: async e => {
     e.target.disabled = true;
     try {
       const got = await ask('offer', { word: its.entries[0].head });

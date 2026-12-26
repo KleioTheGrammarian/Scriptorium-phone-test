@@ -1,0 +1,402 @@
+[
+ {
+  "name": "tlg0016.tlg001",
+  "lang": "grc",
+  "file": "text-tlg0016.tlg001.db",
+  "title": "Histories",
+  "about": "Herodotus",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "620d60206f49",
+  "size": 9687040,
+  "part": 4194304,
+  "packed": 2799444,
+  "parts": [
+   {
+    "name": "tlg0016.tlg001-620d60206f49-01.bin",
+    "packed": 1214239,
+    "sum": "e6523cc40986f1ecf9255e343081109249e53dfbdd204e48b384c5a609c1abdb"
+   },
+   {
+    "name": "tlg0016.tlg001-620d60206f49-02.bin",
+    "packed": 1248810,
+    "sum": "bda264e7ee310cb0a3220f4a03a9e006a207939c5178c90db926550e28bff84e"
+   },
+   {
+    "name": "tlg0016.tlg001-620d60206f49-03.bin",
+    "packed": 336395,
+    "sum": "60f9f400d3a5f686f8e8273359bc3c2f2d1ba2530525bea6135722209ff7619f"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0016.tlg001",
+  "words": 184720,
+  "english": true
+ },
+ {
+  "name": "tlg0020.tlg001",
+  "lang": "grc",
+  "file": "text-tlg0020.tlg001.db",
+  "title": "Theogony",
+  "about": "Hesiod",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "d7e7635f24fb",
+  "size": 745472,
+  "part": 4194304,
+  "packed": 207086,
+  "parts": [
+   {
+    "name": "tlg0020.tlg001-d7e7635f24fb-01.bin",
+    "packed": 207086,
+    "sum": "ae7361a865882365a3b73fb0e3993e8a0aa944d20efd294cf09ab0a6aa9c3e80"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0020.tlg001",
+  "words": 6963,
+  "english": true
+ },
+ {
+  "name": "tlg0020.tlg002",
+  "lang": "grc",
+  "file": "text-tlg0020.tlg002.db",
+  "title": "Works and Days",
+  "about": "Hesiod",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "0d841d2c1f81",
+  "size": 675840,
+  "part": 4194304,
+  "packed": 184378,
+  "parts": [
+   {
+    "name": "tlg0020.tlg002-0d841d2c1f81-01.bin",
+    "packed": 184378,
+    "sum": "7bb25e6217cae8606952e299bd9d7a3f9b9a3524cdf1686b69d66c951929dc6c"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0020.tlg002",
+  "words": 5794,
+  "english": true
+ },
+ {
+  "name": "tlg0012.tlg001",
+  "lang": "grc",
+  "file": "text-tlg0012.tlg001.db",
+  "title": "Iliad",
+  "about": "Homer",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "6cc871915d96",
+  "size": 6172672,
+  "part": 4194304,
+  "packed": 1906774,
+  "parts": [
+   {
+    "name": "tlg0012.tlg001-6cc871915d96-01.bin",
+    "packed": 1334738,
+    "sum": "60d9e2453f1039fa44a2af618c1a594fedb2bf553427c583bec8cf09ceb894fc"
+   },
+   {
+    "name": "tlg0012.tlg001-6cc871915d96-02.bin",
+    "packed": 572036,
+    "sum": "a12637e00d9fca73cf843e54d30f9e816287d9edc3d5b6d992f2de7a35281b86"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0012.tlg001",
+  "words": 111868,
+  "english": true
+ },
+ {
+  "name": "tlg0062.tlg008",
+  "lang": "grc",
+  "file": "text-tlg0062.tlg008.db",
+  "title": "Demonax",
+  "about": "Lucian of Samosata",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "107298ab7cbd",
+  "size": 442368,
+  "part": 4194304,
+  "packed": 106888,
+  "parts": [
+   {
+    "name": "tlg0062.tlg008-107298ab7cbd-01.bin",
+    "packed": 106888,
+    "sum": "7d4fac7276269e29d052635e143d398370f5c26135bb873704af053e9fa20c6f"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0062.tlg008",
+  "words": 3101,
+  "english": true
+ },
+ {
+  "name": "tlg0062.tlg012",
+  "lang": "grc",
+  "file": "text-tlg0062.tlg012.db",
+  "title": "Verae historiae",
+  "about": "Lucian of Samosata",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "d1558b622e4f",
+  "size": 1060864,
+  "part": 4194304,
+  "packed": 292885,
+  "parts": [
+   {
+    "name": "tlg0062.tlg012-d1558b622e4f-01.bin",
+    "packed": 292885,
+    "sum": "5f8f03bba75a89a180019517ddfc1e6f195f9a2d59445aeed004f58cd2ab2433"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0062.tlg012",
+  "words": 11178,
+  "english": true
+ },
+ {
+  "name": "tlg0540.tlg001",
+  "lang": "grc",
+  "file": "text-tlg0540.tlg001.db",
+  "title": "On the Murder of Eratosthenes",
+  "about": "Lysias",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "4fe09bcf15da",
+  "size": 360448,
+  "part": 4194304,
+  "packed": 77360,
+  "parts": [
+   {
+    "name": "tlg0540.tlg001-4fe09bcf15da-01.bin",
+    "packed": 77360,
+    "sum": "998c4cabfd56ae25d6aabca8515d606262bf7e19f9761df9a0a03874ee341733"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0540.tlg001",
+  "words": 2407,
+  "english": true
+ },
+ {
+  "name": "tlg4089.tlg003",
+  "lang": "grc",
+  "file": "text-tlg4089.tlg003.db",
+  "title": "Historia Ecclesiastica",
+  "about": "Theodoretus",
+  "credit": "First Thousand Years of Greek, Harvard and Leipzig; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "108a0664ddb9",
+  "size": 4661248,
+  "part": 4194304,
+  "packed": 1351807,
+  "parts": [
+   {
+    "name": "tlg4089.tlg003-108a0664ddb9-01.bin",
+    "packed": 1229912,
+    "sum": "0635a7e039a64da88cb15c50bf608f4c5e7c436ebf6eb030e31343c0fbd9e458"
+   },
+   {
+    "name": "tlg4089.tlg003-108a0664ddb9-02.bin",
+    "packed": 121895,
+    "sum": "3bb2a14aaf5b0cf7952ec9c2ac61457cdaa04cdb1c0ab940cc3acfb97846c9db"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg4089.tlg003",
+  "words": 68519,
+  "english": false
+ },
+ {
+  "name": "tlg0032.tlg006",
+  "lang": "grc",
+  "file": "text-tlg0032.tlg006.db",
+  "title": "Anabasis",
+  "about": "Xenophon",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with OdyCy and Morpheus",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "85e28f62d8c8",
+  "size": 3264512,
+  "part": 4194304,
+  "packed": 921068,
+  "parts": [
+   {
+    "name": "tlg0032.tlg006-85e28f62d8c8-01.bin",
+    "packed": 921068,
+    "sum": "e8515ce691b9f1b5f638ed1b0337b0708e1aac45ac8f4ac6025b84852d2f8c2d"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:greekLit:tlg0032.tlg006",
+  "words": 56454,
+  "english": true
+ },
+ {
+  "name": "phi0448.phi001",
+  "lang": "la",
+  "file": "text-phi0448.phi001.db",
+  "title": "Gallic War",
+  "about": "Caesar",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "133121dd1947",
+  "size": 2609152,
+  "part": 4194304,
+  "packed": 809161,
+  "parts": [
+   {
+    "name": "phi0448.phi001-133121dd1947-01.bin",
+    "packed": 809161,
+    "sum": "d99c04d812acda1a715a75763f16dae81553107ddbc6f92f66a37d9049021f88"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0448.phi001",
+  "words": 52313,
+  "english": true
+ },
+ {
+  "name": "phi0472.phi001",
+  "lang": "la",
+  "file": "text-phi0472.phi001.db",
+  "title": "Carmina",
+  "about": "Catullus",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "6a887e728105",
+  "size": 1105920,
+  "part": 4194304,
+  "packed": 334056,
+  "parts": [
+   {
+    "name": "phi0472.phi001-6a887e728105-01.bin",
+    "packed": 334056,
+    "sum": "48a27fdf1f9c0b1391f90745f4b8440d6ac99cfb3282490969598b4e742f56f1"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0472.phi001",
+  "words": 13061,
+  "english": true
+ },
+ {
+  "name": "phi0893.phi001",
+  "lang": "la",
+  "file": "text-phi0893.phi001.db",
+  "title": "Odes",
+  "about": "Horace",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "415420cf34bd",
+  "size": 1232896,
+  "part": 4194304,
+  "packed": 386382,
+  "parts": [
+   {
+    "name": "phi0893.phi001-415420cf34bd-01.bin",
+    "packed": 386382,
+    "sum": "98c6c8517a97eb9488acd50359130eddfeb37da6a9937a78ae79a22ade0ad402"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0893.phi001",
+  "words": 13647,
+  "english": true
+ },
+ {
+  "name": "phi0959.phi006",
+  "lang": "la",
+  "file": "text-phi0959.phi006.db",
+  "title": "Metamorphoses",
+  "about": "Ovid",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "c7b0f3e1d4cf",
+  "size": 4296704,
+  "part": 4194304,
+  "packed": 1419627,
+  "parts": [
+   {
+    "name": "phi0959.phi006-c7b0f3e1d4cf-01.bin",
+    "packed": 1394221,
+    "sum": "98e06af0802f97c527f4d12cb2f85ed5b5cd462233583a79104fc86b1a19676b"
+   },
+   {
+    "name": "phi0959.phi006-c7b0f3e1d4cf-02.bin",
+    "packed": 25406,
+    "sum": "b7911bd6c820f4531c7d557ccc62fd7dc9e363a76cc55a371b9f2ac2a1533d29"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0959.phi006",
+  "words": 82232,
+  "english": true
+ },
+ {
+  "name": "phi0975.phi001",
+  "lang": "la",
+  "file": "text-phi0975.phi001.db",
+  "title": "Fabulae",
+  "about": "Phaedrus",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "b63c0262170e",
+  "size": 1024000,
+  "part": 4194304,
+  "packed": 310982,
+  "parts": [
+   {
+    "name": "phi0975.phi001-b63c0262170e-01.bin",
+    "packed": 310982,
+    "sum": "de52f73075bd1f62833f7c67154de0388fe1abf390be5ab2e57e642f22e453c0"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0975.phi001",
+  "words": 11070,
+  "english": true
+ },
+ {
+  "name": "phi0690.phi003",
+  "lang": "la",
+  "file": "text-phi0690.phi003.db",
+  "title": "Aeneid",
+  "about": "Vergil",
+  "credit": "Perseus Digital Library, Tufts University; each word’s headword and form found with LatinCy and Whitaker’s Words",
+  "license": "Creative Commons Attribution-ShareAlike 4.0; its headwords Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "bd99f1b1fa71",
+  "size": 3538944,
+  "part": 4194304,
+  "packed": 1162332,
+  "parts": [
+   {
+    "name": "phi0690.phi003-bd99f1b1fa71-01.bin",
+    "packed": 1162332,
+    "sum": "7b0b9f5fb73fc62db9d84d7362346fb4d387d26280930ca23c0a5d068da8c3ea"
+   }
+  ],
+  "kind": "text",
+  "urn": "urn:cts:latinLit:phi0690.phi003",
+  "words": 66706,
+  "english": true
+ }
+]

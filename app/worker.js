@@ -70,6 +70,14 @@ function beside() {
 /** Ask the core something, whose answer is there at once. */
 function asked(what, its = {}) { return JSON.parse(ask(what, JSON.stringify(its))); }
 
+/** The same, and wait for it if it's answered in small steps. */
+async function answered(what, its = {}) {
+  const answer = asked(what, its), wait = answer?.later && new Promise((done, no) => later.set(answer.later, [done, no]));
+  beside();
+  await files.settle();
+  return wait || answer;
+}
+
 // ---------------------------------------------------------------- downloads
 const queue = [], stopped = new Set();
 let busy = false;
@@ -77,9 +85,24 @@ let busy = false;
 /** What there is of a pack here: how much of it has come, and whether it's all there and the newest. */
 function state(pack) {
   const have = list('packs.json')[pack.name], coming = list('coming.json')[pack.name], part = coming?.version === pack.version ? coming.done : 0;
-  const { name, lang, title, about, credit, license, link, size, packed } = pack;
-  return { name, lang, title, about, credit, license, link, size, packed, here: !!have, old: !!have && have !== pack.version,
+  const { name, lang, title, about, credit, license, link, size, packed, kind = 'dictionary', urn, words, english } = pack;
+  return { name, lang, title, about, credit, license, link, size, packed, kind, urn, words, english, here: !!have, old: !!have && have !== pack.version,
     came: pack.parts.slice(0, part).reduce((n, p) => n + p.packed, 0), coming: queue.includes(pack) };
+}
+
+/** Download a text's translation from its collection on GitHub, if it isn't here. */
+async function inEnglish(urn) {
+  const its = await answered('translation', { urn, page: 0 });
+  if (!its.get) return;
+  if (!/^https:\/\/raw\.githubusercontent\.com\/(PerseusDL|OpenGreekAndLatin)\//.test(its.get)) throw new Error('that’s no collection of texts');
+  const r = await fetch(its.get);
+  if (!r.ok) throw new Error(`${its.name}: ${r.status}`);
+  const b = new Uint8Array(await r.arrayBuffer()), [folder, name] = its.to.split('/'), up = files.find(folder) ?? files.makeFolder(files.root, folder);
+  if (up.folder.has(name)) return;
+  const f = files.make(up, name);
+  files.write(f, b, 0);
+  files.save(f);
+  await files.settle();
 }
 
 const news = (pack, more = {}) => postMessage({ pack: { ...state(pack), ...more } });
@@ -88,7 +111,7 @@ const news = (pack, more = {}) => postMessage({ pack: { ...state(pack), ...more 
 async function part(pack, p, came) {
   for (let tries = 0; ; tries++) {
     try {
-      const r = await fetch('dictionaries/' + p.name, { cache: 'no-store' });
+      const r = await fetch(`${pack.kind === 'text' ? 'texts' : 'dictionaries'}/${p.name}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(`${p.name}: ${r.status}`);
       const its = [];
       let n = 0;
@@ -116,6 +139,7 @@ async function get(pack) {
   const had = list('coming.json')[pack.name], name = `${pack.file}.part`;
   let f = files.find(name), done = f && had?.version === pack.version ? had.done : 0, last = 0;
   let before = pack.parts.slice(0, done).reduce((n, p) => n + p.packed, 0);
+  if (pack.kind === 'text' && had?.version === pack.version && files.find(pack.file)?.size === pack.size) return takeIn(pack);     // (broken off there)
   if (f && !done) { files.remove(f); f = null; }
   f ??= files.make(files.root, name);
   const came = n => { if (performance.now() - last > 150) { last = performance.now(); news(pack, { came: before + n }); } };
@@ -132,10 +156,28 @@ async function get(pack) {
   if (f.size !== pack.size) { files.remove(f); throw new Error(`${pack.file} is ${f.size} bytes and not ${pack.size}`); }
   files.move(f, files.root, pack.file);
   seen.changed(pack.file);
+  if (pack.kind === 'text') return takeIn(pack);
+  await itsHere(pack);
+  postMessage({ here: asked('came', { lang: pack.lang }).here });
+}
+
+async function itsHere(pack) {
   write('packs.json', { ...list('packs.json'), [pack.name]: pack.version });
   write('coming.json', { ...list('coming.json'), [pack.name]: undefined });
   await files.settle();
-  postMessage({ here: asked('came', { lang: pack.lang }).here });
+}
+
+/** A text has come: it goes into the library, and then its file isn't needed any more. */
+async function takeIn(pack) {
+  await files.settle();
+  news(pack, { came: pack.packed, putting: true });
+  await answered('take_in', { file: pack.file });
+  if (!files) return;
+  files.remove(files.find(pack.file));
+  seen.changed(pack.file);
+  await itsHere(pack);
+  postMessage({ texts: pack.urn });
+  if (pack.english) inEnglish(pack.urn).catch(() => { /* (then it's fetched when it's wanted) */ });
 }
 
 async function downloads() {
@@ -157,8 +199,8 @@ const does = {
     const t = performance.now();
     await mine(take);
     const root = await navigator.storage.getDirectory();
-    [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)),
-      fetch('dictionaries/all.json').then(r => r.json())]);
+    const listed = Promise.all(['dictionaries', 'texts'].map(x => fetch(`${x}/all.json`).then(r => r.json())));
+    [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)), listed.then(x => x.flat())]);
     seen = mount(py.FS, files, '/data');
     const phone = py.runPython("from scriptorium.phone.asked import Phone; Phone('/data')");
     [ask, goOn, said] = [phone.ask, phone.go_on, phone.said];
@@ -167,12 +209,8 @@ const does = {
     await files.settle();
     return { version, here, packs: packs.map(state), took: performance.now() - t };
   },
-  async ask({ what, its }) {
-    const answer = asked(what, its), wait = answer?.later && new Promise((done, no) => later.set(answer.later, [done, no]));
-    beside();
-    await files.settle();
-    return wait || answer;
-  },
+  ask: ({ what, its }) => answered(what, its),
+  english: ({ urn }) => inEnglish(urn),
   /** A file of the phone's, to give away. */
   file({ path }) {
     const f = files.find(path), b = new Uint8Array(f.size);
@@ -209,12 +247,13 @@ const does = {
   },
   async remove({ name }) {
     const pack = packs.find(p => p.name === name), f = files.find(pack.file);
+    if (pack.kind === 'text') asked('remove', { urn: pack.urn });
     if (f) { files.remove(f); seen.changed(pack.file); }
     write('packs.json', { ...list('packs.json'), [name]: undefined });
-    const { here } = asked('came', { lang: pack.lang });
+    if (pack.kind !== 'text') asked('came', { lang: pack.lang });
     await files.settle();
     news(pack);
-    return here;
+    if (pack.kind === 'text') postMessage({ texts: pack.urn, gone: true });
   },
   async room() { return { ...await navigator.storage.estimate(), kept: await navigator.storage.persisted() }; },
 };

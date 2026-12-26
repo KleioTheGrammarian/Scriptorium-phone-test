@@ -43,9 +43,14 @@ export function about() {
     title: 'About',
     page: [app.top('About Scriptorium'),
       el('p.lead', {}, 'Scriptorium is a free program for reading ancient Greek and Latin. This is its phone app, as far as it’s built.'),
-      el('section', {}, el('h2', {}, 'Your data'), el('p.small', {}, 'What you look up stays on your phone. The app sends nothing about you anywhere.')),
-      el('section', {}, el('h2', {}, 'Whose work is in it'), app.packs.map(p => el('p.small', { style: { margin: '0 0 .7rem' } },
+      el('section', {}, el('h2', {}, 'Your data'), el('p.small', {}, 'What you look up, read and learn stays on your phone. The app sends nothing about you anywhere. '
+        + 'The English translations are fetched from GitHub, which sees that somebody asked for one.')),
+      el('section', {}, el('h2', {}, 'Whose work is in it'), app.packs.filter(p => p.kind === 'dictionary').map(p => el('p.small', { style: { margin: '0 0 .7rem' } },
         el('b', {}, p.title.split(' · ')[0]), `: ${p.credit}. `, link(p.link, p.license))),
+      [...new Map(app.packs.filter(p => p.kind === 'text').map(p => [p.credit, p])).values()].map(p => el('p.small', { style: { margin: '0 0 .7rem' } },
+        el('b', {}, p.lang === 'la' ? 'Latin texts' : 'Greek texts'), `: ${p.credit}. `, link(p.link, p.license))),
+      el('p.small', { style: { margin: '0 0 .7rem' } }, el('b', {}, 'The translations'), ': each says whose it is. From the Perseus Digital Library’s collections. ',
+        link('https://creativecommons.org/licenses/by-sa/4.0/', 'Creative Commons Attribution-ShareAlike 4.0')),
       el('p.small', { style: { margin: '0 0 .7rem' } }, el('b', {}, 'Greek and Latin Top 1000'), ': the core vocabularies of Dickinson College Commentaries '
         + '(Christopher Francese), and the Scriptorium authors, with counts from the Perseus Digital Library. ',
       link('https://creativecommons.org/licenses/by-sa/4.0/', 'Creative Commons Attribution-ShareAlike 4.0')),

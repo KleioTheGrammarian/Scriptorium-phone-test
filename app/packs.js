@@ -15,7 +15,7 @@ export function packs() {
     title: 'Dictionaries',
     page: [app.top('Dictionaries'), el('p.lead', {}, 'What you download stays on your phone and needs no internet.'),
       !app.ready && el('p.small', {}, 'One moment…'), app.ready && Object.entries(LANGS).map(([lang, name]) =>
-        el('section', {}, el('h2', {}, name), app.packs.filter(p => p.lang === lang).map(p => pack(p.name)))), room],
+        el('section', {}, el('h2', {}, name), app.packs.filter(p => p.kind === 'dictionary' && p.lang === lang).map(p => pack(p.name)))), room],
   };
 }
 
@@ -66,7 +66,7 @@ function pack(name) {
 }
 
 const far = p => p.waiting ? `${size(p.came)} of ${size(p.packed)}. Waiting for a connection…` : `${size(p.came)} of ${size(p.packed)}`;
-const get = name => () => { navigator.storage.persist?.().catch(() => {}); send('get', { name }).catch(e => app.say(e.message)); };
+export const get = name => () => { navigator.storage.persist?.().catch(() => {}); send('get', { name }).catch(e => app.say(e.message)); };
 
 function doing(p) {
   const { name } = p, title = p.title.split(' · ')[0];
