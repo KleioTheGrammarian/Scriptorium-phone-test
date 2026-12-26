@@ -1,0 +1,174 @@
+// The app: its five parts, going from page to page and back, and what's said at the top about downloads and new versions.
+import { more, about, looks } from './more.js';
+import { coming, packs, together } from './packs.js';
+import { el, fill, icon, kept } from './parts.js';
+import { begin, forget, listen, send } from './python.js';
+import { entry, find, lately } from './words.js';
+
+const TABS = { today: 'Today', read: 'Read', train: 'Train', notes: 'Notes', more: 'More' };
+const PAGES = { today, read: () => soon('read'), train: () => soon('train'), notes: () => soon('notes'), more, find, entry, packs, looks, about };
+const SOON = {
+  read: ['Read', 'Your texts will be here: Greek and Latin with every word to tap, your translations beside them, and scansion.'],
+  train: ['Train', 'Your cards will be here, and the exercises: sentences, forms, scansion, letters.'],
+  notes: ['Notes', 'Your notes and graphs will be here.'],
+};
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const ownWindow = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const page = document.getElementById('page'), tabs = document.getElementById('tabs'), status = document.getElementById('status');
+let now = null, again = null, watching = [], install = null, touched = false;
+
+/** What the pages share. */
+export const app = {
+  here: { grc: [], la: [] }, packs: [], version: '', ready: false, begun: null, build: '',
+
+  /** Go to a page. The one before is there again with the phone's own way back. */
+  go(state) {
+    keepPlace();
+    history.pushState({ tab: now.tab, ...state, deep: (now.deep ?? 0) + 1 }, '');
+    show(history.state);
+  },
+  /** Put another page in this one's place. */
+  swap(state) { history.replaceState({ tab: now.tab, deep: now.deep, ...state }, ''); show(history.state); },
+  /** Keep something of this page for when somebody comes back to it. */
+  remember(its) { Object.assign(now, its); history.replaceState(now, ''); },
+  /** What's shown now is all there: go to where it was left. */
+  settled() { if (now.y) scrollTo({ top: now.y, behavior: 'instant' }); },
+
+  back: () => el('button.icon', { 'aria-label': 'Back', onclick: () => now.deep ? history.back() : app.swap({ at: now.tab ?? 'today' }) }, icon('back')),
+  finder: () => el('button.icon', { 'aria-label': 'Look up a word', onclick: () => app.go({ at: 'find' }) }, icon('find')),
+  top: (title, back = true) => el('div.top', {}, back && app.back(), el('h1', { tabindex: -1 }, title), app.finder()),
+
+  /** Have fn called when something about the downloads changes, for as long as a piece of the page is there. */
+  watch(node, fn) { watching.push([node, fn]); },
+  say(text, ...more) { fill(status, text && [el('span', {}, text), more]); },
+  trouble: e => el('p.lead.wrong', {}, e.name === 'Elsewhere' ? e.message : `That didn’t work: ${e.message}`),
+  home: { iPhone, ownWindow, can: () => !!install, async ask() { await install?.prompt(); install = null; } },
+};
+
+// ---------------------------------------------------------------- from page to page
+function keepPlace() { if (now) { now.y = scrollY; history.replaceState(now, ''); } }
+
+/** Draw a page. `back`: somebody has come back to it, and wants to see it rather than type in it. */
+function show(state, back = false) {
+  now = state;
+  watching = [];
+  document.body.classList.remove('typing');
+  const its = (PAGES[state.at] ?? today)(state);
+  again = its.again;
+  fill(page, its.page);
+  document.title = its.title === 'Scriptorium' ? its.title : `${its.title} · Scriptorium`;
+  for (const b of tabs.children) if (b.dataset.tab === (state.tab ?? state.at)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  scrollTo({ top: state.y ?? 0, behavior: 'instant' });
+  if (touched && !(back && again)) (its.focus ?? page.querySelector('h1'))?.focus({ preventScroll: true });
+}
+
+function tab(name) {
+  if (now.at === name) { scrollTo({ top: 0 }); return; }
+  keepPlace();
+  history.pushState({ at: name, tab: name, deep: 0 }, '');
+  show(history.state);
+}
+
+/** Something that the page shows has changed. One with a search looks again, and keeps what's been typed. */
+function redraw() { if (again) again(); else show(now); }
+
+// ---------------------------------------------------------------- the first page
+function today() {
+  const here = app.ready ? app.here : kept.get('here', app.here), none = !here.grc.length && !here.la.length, out = [app.top('Scriptorium', false)];
+  if (iPhone && !ownWindow && !kept.get('stay', false)) {
+    out.push(el('div.card', {}, el('h2', {}, 'First put it on your Home Screen'),
+      el('p', {}, 'Tap Share at the bottom of Safari, then “Add to Home Screen”, and open Scriptorium from there. Otherwise the iPhone deletes your '
+        + 'dictionaries when you haven’t been here for a week.'),
+      el('button', { onclick: () => { kept.set('stay', true); show(now); } }, 'Go on in Safari')));
+    return { title: 'Scriptorium', page: out };
+  }
+  if (app.ready && none) {
+    out.push(el('p.lead', {}, 'Start with a dictionary. It stays on your phone and needs no internet, and you can look up any form you meet.'),
+      together('Greek', 'LSJ, the great Greek–English dictionary, and the forms of the words.', ['lsj', 'greek-forms']),
+      together('Latin', 'Lewis’s Elementary Latin Dictionary, and the forms of the words. Lewis & Short is among all the dictionaries.', ['lewis', 'latin-forms']),
+      el('button.plain', { onclick: () => app.go({ at: 'packs' }) }, 'All dictionaries'));
+  } else if (!none) out.push(el('button.opens', { onclick: () => app.go({ at: 'find' }) }, icon('find'), 'Look up a word'), coming());
+  else out.push(el('p.lead', {}, 'One moment…'));
+  if (install && !none && !kept.get('stay', false)) {
+    out.push(el('div.card', {}, el('h2', {}, 'Put it on your home screen'), el('p', {}, 'It opens there like any other app.'),
+      el('div.row', {}, el('button', { onclick: async () => { await app.home.ask(); show(now); } }, 'Add it'),
+        el('button.plain', { onclick: () => { kept.set('stay', true); show(now); } }, 'Not now'))));
+  }
+  out.push(el('section', {}, lately()));
+  if (app.ready && !none) out.push(el('p.small', {}, 'This is the beginning of the phone app. Texts, cards and notes come next, one after another.'));
+  return { title: 'Scriptorium', page: out };
+}
+
+function soon(name) {
+  const [title, about] = SOON[name];
+  return { title, page: [app.top(title, false), el('p.lead', {}, about), el('p.small', {}, 'This part isn’t built yet. On your computer you have it already.')] };
+}
+
+// ---------------------------------------------------------------- the beginning
+/** Keep the app on the phone (sw.js). It's done when all of it is there; a new build waits until it's asked for. */
+async function keepApp() {
+  const its = navigator.serviceWorker;
+  if (!its) return;
+  const ours = () => its.controller?.scriptURL === new URL('sw.js', location.href).href;      // (and not a page's that's above this one)
+  const had = ours(), taken = new Promise(done => its.addEventListener('controllerchange', done, { once: true }));
+  let going = false;
+  its.addEventListener('controllerchange', () => { if (had || going) location.reload(); });
+  its.addEventListener('message', ({ data }) => {
+    if (data.kept === undefined || had) return;
+    app.say(data.kept < 1 ? `The app is being put on your phone: ${Math.floor(data.kept * 100)} %` : 'Starting…');
+  });
+  const reg = await its.register('sw.js', { updateViaCache: 'none' });
+  const newer = () => {
+    if (!reg.waiting || !reg.active) return;
+    const go = () => { going = true; reg.waiting.postMessage('go on'); };
+    if (!touched && performance.now() < 4000) go();    // (nobody has done anything yet)
+    else app.say('There’s a new version of the app.', el('button', { onclick: go }, 'Use it'));
+  };
+  newer();
+  reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', newer));
+  let looked = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - looked < 3600e3) return;
+    looked = Date.now();
+    reg.update().catch(() => {});                      // (without a connection there's nothing new)
+  });
+  const first = reg.installing;                        // (if it can't be kept, say for want of room, it still works with the internet)
+  await Promise.race([its.ready, new Promise(done => first?.addEventListener('statechange', () => { if (first.state === 'redundant') done(); }))]);
+  if (!ours()) await Promise.race([taken, new Promise(done => setTimeout(done, 3000))]);        // (so that Python comes from there)
+}
+
+async function start(take = false) {
+  app.ready = false;
+  try {
+    const its = await (app.begun = begin(take));
+    Object.assign(app, { here: its.here, packs: its.packs, version: its.version, ready: true, took: its.took });
+    kept.set('here', app.here);
+    app.say('');
+    redraw();
+    for (const p of its.packs) if (p.came && !p.coming) send('get', { name: p.name }).catch(() => {});      // (it was broken off: go on with it)
+  } catch (e) {
+    if (e.name === 'Elsewhere') app.say(e.message, el('button', { onclick: () => start(true) }, 'Use it here'));
+    else {
+      app.say(navigator.onLine ? `The app couldn’t start: ${e.message}` : 'The app needs the internet the first time.',
+        el('button', { onclick: () => location.reload() }, 'Try again'));
+    }
+  }
+}
+
+listen(({ pack: its, here, elsewhere }) => {
+  if (its) app.packs = app.packs.map(p => p.name === its.name ? its : p);
+  if (here) { app.here = here; kept.set('here', here); forget(); if (now.at !== 'packs') redraw(); }                 // (that one changes by itself)
+  if (elsewhere) { app.ready = false; app.say('Scriptorium is open in another window now.', el('button', { onclick: () => start(true) }, 'Use it here')); }
+  watching = watching.filter(([node]) => node.isConnected);
+  for (const [, fn] of watching) fn();
+});
+
+for (const what of ['pointerdown', 'keydown']) addEventListener(what, () => { touched = true; }, { once: true, capture: true });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; if (now.at === 'today' && !touched) show(now); });
+addEventListener('popstate', () => show(history.state ?? { at: 'today', tab: 'today', deep: 0 }, true));
+addEventListener('pagehide', keepPlace);
+history.scrollRestoration = 'manual';
+tabs.append(...Object.entries(TABS).map(([name, title]) => el('button', { 'data-tab': name, onclick: () => tab(name) }, icon(name), title)));
+app.begun = new Promise(() => {});
+show(history.state ?? { at: 'today', tab: 'today', deep: 0 });
+keepApp().catch(e => console.warn(e)).then(() => start());

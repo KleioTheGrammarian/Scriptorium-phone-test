@@ -1,7 +1,7 @@
 // Keeps the page and Python for use without the internet. The large files aren't kept here: they're in the phone's own storage already.
-const NAME = 'scriptorium-test-1', OURS = ['./', 'index.html', 'page.js', 'worker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'py/core.zip', 'py/work.py', 'py/net.py', 'data/files.json', 'data/right.json'];
+const NAME = 'scriptorium-test-2', OURS = ['./', 'index.html', 'page.js', 'worker.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'py/core.zip', 'py/work.py', 'py/net.py', 'data/files.json', 'data/right.json'];
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(OURS)).then(() => skipWaiting())));
-addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(n => n.startsWith('scriptorium-test-') && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url), python = u.host === 'cdn.jsdelivr.net' && u.pathname.startsWith('/pyodide/');
   if (e.request.method !== 'GET' || !python && u.origin !== location.origin || /\.gz\.\d+$/.test(u.pathname)) return;

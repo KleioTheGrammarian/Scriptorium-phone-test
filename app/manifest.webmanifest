@@ -1,0 +1,9 @@
+{
+ "name": "Scriptorium", "short_name": "Scriptorium", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+ "description": "Read ancient Greek and Latin", "lang": "en", "categories": ["education", "books"],
+ "background_color": "#1C1D22", "theme_color": "#16171B",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+ ]
+}

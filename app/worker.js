@@ -1,0 +1,196 @@
+// Python with Scriptorium's core, the files in the phone's own storage, and the downloads. The page sends {id, does, ...} and gets
+// {id, ok} or {id, no: what went wrong}. What it isn't waiting for comes without an id: {pack: how a download is getting on}, and
+// {elsewhere: true} when another window has taken the files over.
+import { Files } from './files.js';
+import { mount } from './mount.js';
+
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/', FOLDER = 'scriptorium';
+const others = new BroadcastChannel('scriptorium'), pause = ms => new Promise(done => setTimeout(done, ms));
+let files, py, seen, ask, goOn, letGo, packs = [], due = 0;
+
+// ---------------------------------------------------------------- the files
+/** Only one window can have the files. `take`: have the others give them up. */
+async function mine(take) {
+  if (!navigator.locks) return;
+  if (take) others.postMessage('mine');
+  const wait = new AbortController(), late = setTimeout(() => wait.abort(), take ? 6000 : 1500);      // (a page just left lets go soon)
+  await new Promise((done, no) => {
+    navigator.locks.request('scriptorium', { signal: wait.signal }, () => {
+      clearTimeout(late);
+      done();
+      return new Promise(go => { letGo = go; });
+    }).catch(() => no(Object.assign(new Error('Scriptorium is open in another window.'), { name: 'Elsewhere' })));
+  });
+}
+
+others.onmessage = ({ data }) => {
+  if (data !== 'mine' || !letGo) return;
+  files?.close();
+  files = null;
+  letGo();
+  letGo = null;
+  postMessage({ elsewhere: true });
+};
+
+const text = name => { const f = files.find(name), b = new Uint8Array(f?.size ?? 0); if (f) files.read(f, b, 0); return new TextDecoder().decode(b); };
+/** A small file of the app's own, as JSON. */
+function list(name) { try { return JSON.parse(text(name)); } catch { return {}; } }
+function write(name, its) {
+  const f = files.make(files.root, `${name}.new`);
+  files.write(f, new TextEncoder().encode(JSON.stringify(its)), 0);
+  files.save(f);
+  files.move(f, files.root, name);
+}
+
+// ---------------------------------------------------------------- Python
+async function python() {
+  const { loadPyodide } = await import(PYODIDE + 'pyodide.mjs');
+  const [its, core] = await Promise.all([loadPyodide({ indexURL: PYODIDE }), fetch('core.zip').then(r => r.arrayBuffer())]);
+  its.unpackArchive(core, 'zip', { extractDir: '/app' });
+  its.runPython("import os, sys; os.chdir('/app'); sys.path.insert(0, '/app'); sys.dont_write_bytecode = True");
+  return its;
+}
+
+/** Let what goes on beside the questions do a little, for as long as there's something. */
+function beside() {
+  if (due) return;
+  const wait = goOn();
+  if (wait === undefined || wait === null) return;
+  due = setTimeout(async () => { due = 0; if (!files) return; beside(); await files.settle(); }, Math.max(0, wait * 1000));
+}
+
+function asked(what, its = {}) { return JSON.parse(ask(what, JSON.stringify(its))); }
+
+// ---------------------------------------------------------------- downloads
+const queue = [], stopped = new Set();
+let busy = false;
+
+/** What there is of a pack here: how much of it has come, and whether it's all there and the newest. */
+function state(pack) {
+  const have = list('packs.json')[pack.name], coming = list('coming.json')[pack.name], part = coming?.version === pack.version ? coming.done : 0;
+  const { name, lang, title, about, credit, license, link, size, packed } = pack;
+  return { name, lang, title, about, credit, license, link, size, packed, here: !!have, old: !!have && have !== pack.version,
+    came: pack.parts.slice(0, part).reduce((n, p) => n + p.packed, 0), coming: queue.includes(pack) };
+}
+
+const news = (pack, more = {}) => postMessage({ pack: { ...state(pack), ...more } });
+
+/** One part of a pack, whole and right, however often it takes. */
+async function part(pack, p, came) {
+  for (let tries = 0; ; tries++) {
+    try {
+      const r = await fetch('dictionaries/' + p.name, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`${p.name}: ${r.status}`);
+      const its = [];
+      let n = 0;
+      for (const from = r.body.getReader(); ;) {
+        const { done, value } = await from.read();
+        if (done) break;
+        its.push(value); n += value.length;
+        came(n);
+        if (stopped.has(pack.name)) { from.cancel(); return null; }
+      }
+      const all = new Uint8Array(await new Blob(its).arrayBuffer()), sum = new Uint8Array(await crypto.subtle.digest('SHA-256', all));
+      if ([...sum].map(b => b.toString(16).padStart(2, '0')).join('') !== p.sum) throw new Error(`${p.name} came damaged`);
+      return new Uint8Array(await new Response(new Blob([all]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    } catch (e) {
+      if (stopped.has(pack.name)) return null;
+      if (tries >= 7) throw Object.assign(new Error('There was no connection for a while. What has come is kept.'), { name: 'Offline', cause: e });
+      news(pack, { waiting: true });
+      await Promise.race([pause(1000 * 2 ** Math.min(tries, 5)), new Promise(done => addEventListener('online', done, { once: true }))]);
+    }
+  }
+}
+
+/** Download a pack into the phone's files, beginning where it stopped the last time. */
+async function get(pack) {
+  const had = list('coming.json')[pack.name], name = `${pack.file}.part`;
+  let f = files.find(name), done = f && had?.version === pack.version ? had.done : 0, last = 0;
+  let before = pack.parts.slice(0, done).reduce((n, p) => n + p.packed, 0);
+  if (f && !done) { files.remove(f); f = null; }
+  f ??= files.make(files.root, name);
+  const came = n => { if (performance.now() - last > 150) { last = performance.now(); news(pack, { came: before + n }); } };
+  for (; done < pack.parts.length; done++) {
+    const p = pack.parts[done], its = await part(pack, p, came);
+    if (!files) return;                                // (another window has them now)
+    if (!its) { files.remove(f); write('coming.json', { ...list('coming.json'), [pack.name]: undefined }); return; }        // (stopped)
+    files.write(f, its, done * pack.part);
+    files.sync(f);
+    write('coming.json', { ...list('coming.json'), [pack.name]: { version: pack.version, done: done + 1 } });
+    await files.settle();
+    before += p.packed;
+  }
+  if (f.size !== pack.size) { files.remove(f); throw new Error(`${pack.file} is ${f.size} bytes and not ${pack.size}`); }
+  files.move(f, files.root, pack.file);
+  seen.changed(pack.file);
+  write('packs.json', { ...list('packs.json'), [pack.name]: pack.version });
+  write('coming.json', { ...list('coming.json'), [pack.name]: undefined });
+  await files.settle();
+  postMessage({ here: asked('came', { lang: pack.lang }).here });
+}
+
+async function downloads() {
+  if (busy) return;
+  busy = true;
+  for (let pack; (pack = queue[0]) && files;) {
+    let trouble = '';
+    try { await get(pack); } catch (e) { trouble = e.code === 'ENOSPC' ? 'There’s no room left on the phone.' : e.message; }
+    queue.shift();
+    stopped.delete(pack.name);
+    if (files) { await files.settle(); news(pack, { trouble }); }
+  }
+  busy = false;
+}
+
+// ---------------------------------------------------------------- what the page can ask for
+const does = {
+  async begin({ take }) {
+    const t = performance.now();
+    await mine(take);
+    const root = await navigator.storage.getDirectory();
+    [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)),
+      fetch('dictionaries/all.json').then(r => r.json())]);
+    seen = mount(py.FS, files, '/data');
+    const phone = py.runPython("from scriptorium.phone.asked import Phone; Phone('/data')");
+    [ask, goOn] = [phone.ask, phone.go_on];
+    const { version, here } = asked('start');
+    beside();
+    await files.settle();
+    return { version, here, packs: packs.map(state), took: performance.now() - t };
+  },
+  async ask({ what, its }) {
+    const answer = asked(what, its);
+    beside();
+    await files.settle();
+    return answer;
+  },
+  async get({ name }) {
+    const pack = packs.find(p => p.name === name), { quota = Infinity, usage = 0 } = await navigator.storage.estimate?.() ?? {};
+    const needs = Math.ceil(pack.size * 1.1 / 1e6);
+    if ((quota - usage) / 1e6 < needs) throw new Error(`It needs ${needs} MB, and the phone has less than that left for the app.`);
+    if (!queue.includes(pack)) queue.push(pack);
+    news(pack);
+    downloads();
+  },
+  stop({ name }) {
+    const pack = packs.find(p => p.name === name);
+    if (queue[0] === pack && busy) stopped.add(name);
+    else { if (queue.includes(pack)) queue.splice(queue.indexOf(pack), 1); }
+    news(pack, { coming: false, came: 0 });
+  },
+  async remove({ name }) {
+    const pack = packs.find(p => p.name === name), f = files.find(pack.file);
+    if (f) { files.remove(f); seen.changed(pack.file); }
+    write('packs.json', { ...list('packs.json'), [name]: undefined });
+    const { here } = asked('came', { lang: pack.lang });
+    await files.settle();
+    news(pack);
+    return here;
+  },
+  async room() { return { ...await navigator.storage.estimate(), kept: await navigator.storage.persisted() }; },
+};
+
+self.onmessage = async ({ data: { id, does: what, ...its } }) => {
+  try { postMessage({ id, ok: await does[what](its) }); }
+  catch (e) { postMessage({ id, no: { name: e.name, message: String(e?.message || e).trim().split('\n').slice(-3).join(' ').slice(-400) } }); }
+};

@@ -6,6 +6,12 @@ version for phones, and isn't that version.
 
 Nothing is sent anywhere. The page loads Python (Pyodide) from jsdelivr.net, and everything else from its own address.
 
+## The app
+
+The folder `app` has the phone app itself, as far as it's built: `https://<your name on GitHub>.github.io/scriptorium-phone-test/app/`.
+It's made by `maintenance/build_phone.py` in Scriptorium's own folder, which says more in `docs/phone.md`. Don't change anything in
+it by hand: the app checks every file. It has nothing to do with the test page, and each keeps its files apart from the other's.
+
 ## Put it online
 
 It needs a secure address (https), as phones give a page storage of its own only there. GitHub Pages does that:

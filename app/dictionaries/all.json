@@ -1,0 +1,327 @@
+[
+ {
+  "name": "lsj",
+  "lang": "grc",
+  "file": "lexicon-lsj.db",
+  "title": "LSJ · A Greek–English Lexicon",
+  "about": "Liddell, Scott and Jones, 9th edition (1940). The great unabridged dictionary of Ancient Greek, from Homer to the early Byzantine period, with the passages each meaning is found in.",
+  "credit": "Perseus Digital Library, Tufts University",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL/lexica",
+  "version": "ecc0c3012ae6",
+  "size": 51769344,
+  "part": 4194304,
+  "packed": 33796315,
+  "parts": [
+   {
+    "name": "lsj-ecc0c3012ae6-01.bin",
+    "packed": 2849169,
+    "sum": "8d0748a495558987882049fd52dc4484a5ed163298320be280252bc896962372"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-02.bin",
+    "packed": 2902756,
+    "sum": "dd3e20465bca6b51e4087327e85c996da07e48bbfaa43b98b912485838c1f0e5"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-03.bin",
+    "packed": 2888546,
+    "sum": "8e0aa39da6e8d6b3d2f84bf5eb8c054a32c35107608d0c8804ce2616f7a0b715"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-04.bin",
+    "packed": 2951170,
+    "sum": "f41fbe36c465dab8710818e1cef5d47708ce04b41061ba270672c34744c573f4"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-05.bin",
+    "packed": 2978315,
+    "sum": "c66e96b95d354e1fac6650095b32d3161180006506a4e9ce57b0754eae47fba0"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-06.bin",
+    "packed": 2954065,
+    "sum": "1e4f14257b20d10ef856bbe4cae5a4f8d8b465cdd1d070e2ff52b7d9e412363b"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-07.bin",
+    "packed": 2929051,
+    "sum": "afd5a8f6c84d8c7e1620f497bb82074a573d3f9a7b72f7a145ba8bf1b5caf093"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-08.bin",
+    "packed": 2894161,
+    "sum": "f36236a61b3b24843d1abf10cc0efb477ebcda3e4058addb78ae88fbd98990cd"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-09.bin",
+    "packed": 2942883,
+    "sum": "63a7d9838a7443416cad2a78fdc78221970957f0a17159c6a617a16b6a7dc065"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-10.bin",
+    "packed": 2974364,
+    "sum": "a371f59068c6f572c098679bdf3ea2852255cb509fa1c5f33fb10e3225084792"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-11.bin",
+    "packed": 2612661,
+    "sum": "8f6e9f4880cbae068d6523ffaa70705e9dc2e9366fc00dbfaecd50c132d03e72"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-12.bin",
+    "packed": 1415809,
+    "sum": "cf95e074c3834e97c1e0469a47c83d351208e19531949b69ae36b44d5662d72a"
+   },
+   {
+    "name": "lsj-ecc0c3012ae6-13.bin",
+    "packed": 503365,
+    "sum": "916cde1a9a8d762f131736cee6976d2d0eacd02738cb6a46c12314d9b3a16b2d"
+   }
+  ]
+ },
+ {
+  "name": "greek-forms",
+  "lang": "grc",
+  "file": "morph.db",
+  "title": "Greek word forms",
+  "about": "Which word a form belongs to: μῆνιν is a form of μῆνις. With it you can look up any form you meet.",
+  "credit": "Morpheus (Perseus Digital Library); table by Giuseppe G. A. Celano",
+  "license": "Creative Commons Attribution-NonCommercial 4.0",
+  "link": "https://github.com/gcelano/LemmatizedAncientGreekXML",
+  "version": "059c4cb58cd9",
+  "size": 88649728,
+  "part": 4194304,
+  "packed": 18415388,
+  "parts": [
+   {
+    "name": "greek-forms-059c4cb58cd9-01.bin",
+    "packed": 975612,
+    "sum": "d15626434bd8c083c424e3d9858c84a1561084385e14802025ec02edb76c1eb4"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-02.bin",
+    "packed": 762471,
+    "sum": "edd7c6d41a1dbe9c4503e931764990cf3ddbeb3a446dc919448f88a1378bada6"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-03.bin",
+    "packed": 795623,
+    "sum": "f559788cc5996f0a2a89b647f1a32456a3af52912d79b64f01573cf308fba3ad"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-04.bin",
+    "packed": 777727,
+    "sum": "19d272e3b3713da768e9e5559c17b8298228fedf16a81ac19a7e4fcd3b17d34b"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-05.bin",
+    "packed": 812959,
+    "sum": "75db4c01a622458318d9c7478968395809e780aa88bcc6b280cfd3b810a3d728"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-06.bin",
+    "packed": 782276,
+    "sum": "874fd2a13f1225fec37445347a0b10a1839c5b84b2e43086c64f4d67567e37ec"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-07.bin",
+    "packed": 782186,
+    "sum": "fac601601dfa5b146e99934ad72229c86fb0b8df4f17e5cd9ec1cdb232483cb3"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-08.bin",
+    "packed": 742634,
+    "sum": "f84a0a3ac5b3ce2896abbe4ec8c3771f75ffbe5da3c773dafc3923af89392d3a"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-09.bin",
+    "packed": 768762,
+    "sum": "a1f675cbc9be1c7df9b2fa2a04d29694c0cd3292995a7e64fa3988f089a6f13b"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-10.bin",
+    "packed": 790742,
+    "sum": "c2102f1aa93313603eedefb4278905f0c6c710059acb74329c85d85a4e77ad36"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-11.bin",
+    "packed": 943076,
+    "sum": "58edf1ca538cefbd2aa65f65e2e42264c0e70ed2c334f1c1e327a810f4513eb1"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-12.bin",
+    "packed": 938226,
+    "sum": "8208bd28b39b83afe5b94fd928c26a5b932dd8891f825dafa274420adfd777c8"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-13.bin",
+    "packed": 947293,
+    "sum": "4d691db3b4961dc5c0ebb2c1880a21cfd2c5aadc3dc8488b62f7b72a76d009a8"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-14.bin",
+    "packed": 929239,
+    "sum": "6f883dff985d02ec706d8c32c3156f2b819912ee56afa83dc3734b850c7421b4"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-15.bin",
+    "packed": 884079,
+    "sum": "c3eee5c36f6b63b87ac859379ee10fa0df6f4979f410700d0085d90721abd9ab"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-16.bin",
+    "packed": 913050,
+    "sum": "efe9dd1833e9d02404d0ff63b7d7484ef7ba45f47d7c1f99ee41369397fa524a"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-17.bin",
+    "packed": 959418,
+    "sum": "a69cbc385f55703afec2e4089e29bc03a1b6b5898e5fdda5bf2b2cd41ac0beaa"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-18.bin",
+    "packed": 905187,
+    "sum": "705ad91183217e69779f34e0ce87178b0995c59bdc27ae7573c0a2a218709767"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-19.bin",
+    "packed": 949799,
+    "sum": "b5608ea37675c48686b755e3280a3dc0e07a142e323d1824409c56a83ecab9c3"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-20.bin",
+    "packed": 930176,
+    "sum": "70ba57bf7937b747aae2e3cb1bf2690c192f5a45d072498dbf2be99f438e8c19"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-21.bin",
+    "packed": 979751,
+    "sum": "7634c41821824eec2ba30f817371dde1d87d22f384d81a439b8f289d4df35acd"
+   },
+   {
+    "name": "greek-forms-059c4cb58cd9-22.bin",
+    "packed": 145102,
+    "sum": "17988e9b551c9b6abad074ee3c2e65b9eb01a9bdb320c72d023f3544c4dff3ef"
+   }
+  ]
+ },
+ {
+  "name": "lewis",
+  "lang": "la",
+  "file": "latin-lewis.db",
+  "title": "Lewis · An Elementary Latin Dictionary",
+  "about": "Charlton T. Lewis (1890). The shorter Lewis and Short, made for students: the words of the authors usually read in school and college, with every long vowel marked.",
+  "credit": "Perseus Digital Library, Tufts University",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL/lexica",
+  "version": "7a2b4085e8a4",
+  "size": 6635520,
+  "part": 4194304,
+  "packed": 4997456,
+  "parts": [
+   {
+    "name": "lewis-7a2b4085e8a4-01.bin",
+    "packed": 3286938,
+    "sum": "54979e71a23631f9df10890e7f6ee9f06afbdd1c8d8107b7fd822b8eb5043955"
+   },
+   {
+    "name": "lewis-7a2b4085e8a4-02.bin",
+    "packed": 1710518,
+    "sum": "692dd6817c73cd63e95cf064af1c5a1cb417612110231527b871041872069668"
+   }
+  ]
+ },
+ {
+  "name": "ls",
+  "lang": "la",
+  "file": "latin-ls.db",
+  "title": "Lewis & Short · A Latin Dictionary",
+  "about": "Charlton T. Lewis and Charles Short (1879). The great Latin–English dictionary, from the earliest Latin to the Church Fathers, with the passages each meaning is found in.",
+  "credit": "Perseus Digital Library, Tufts University",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL/lexica",
+  "version": "f591acebcd05",
+  "size": 28475392,
+  "part": 4194304,
+  "packed": 22035128,
+  "parts": [
+   {
+    "name": "ls-f591acebcd05-01.bin",
+    "packed": 3373623,
+    "sum": "a7f6e0e9ae26c4d8e556506f4c1b801f18ac67416e920c95188e2b188dd6c758"
+   },
+   {
+    "name": "ls-f591acebcd05-02.bin",
+    "packed": 3350542,
+    "sum": "0d05004675e0063946ee6a7bd071a81c83157db0540a79dadc13dcecc00e2ef0"
+   },
+   {
+    "name": "ls-f591acebcd05-03.bin",
+    "packed": 3320726,
+    "sum": "24eedc8ef3c51d23783e191aba8446ac2a1ebca0f5c2e8238dc24330ad60683c"
+   },
+   {
+    "name": "ls-f591acebcd05-04.bin",
+    "packed": 3342310,
+    "sum": "4933286d77c84e37cd87bfb8abb80c26f0cca62d52c3ada07570c571738f5375"
+   },
+   {
+    "name": "ls-f591acebcd05-05.bin",
+    "packed": 3324517,
+    "sum": "35e2aa9913074e92b081274837f8a95c1fd761b8d8147feb8ef1bb3847b361f6"
+   },
+   {
+    "name": "ls-f591acebcd05-06.bin",
+    "packed": 3351868,
+    "sum": "c82ddfdec926e577c23d5007165c5ca168af6a67648e0ae9a5223c39070e11f7"
+   },
+   {
+    "name": "ls-f591acebcd05-07.bin",
+    "packed": 1971542,
+    "sum": "2611bcf0e7e5be4cf66e2b1132cf5da75647030b3794f8d0e8d6405cd5ee2f3b"
+   }
+  ]
+ },
+ {
+  "name": "latin-forms",
+  "lang": "la",
+  "file": "latin-words.db",
+  "title": "Latin word forms",
+  "about": "Which word a form belongs to: regem is a form of rēx. With it you can look up any form you meet. It has short meanings too.",
+  "credit": "William Whitaker’s Words; Latin Core Vocabulary, Dickinson College Commentaries",
+  "license": "Free for any use; the vocabulary CC BY-SA",
+  "link": "https://github.com/mk270/whitakers-words",
+  "version": "f32a386c9d2e",
+  "size": 17698816,
+  "part": 4194304,
+  "packed": 7362342,
+  "parts": [
+   {
+    "name": "latin-forms-f32a386c9d2e-01.bin",
+    "packed": 1618729,
+    "sum": "8f110facc9e41d95ddcaea22545e84827e8fd51a0e20b3e8a2ddc1c4f6524892"
+   },
+   {
+    "name": "latin-forms-f32a386c9d2e-02.bin",
+    "packed": 1666035,
+    "sum": "d055af1bdda5466abcda78a4df827260f5df57eeab7a3db62ee8e8c08ae7d1f4"
+   },
+   {
+    "name": "latin-forms-f32a386c9d2e-03.bin",
+    "packed": 1835906,
+    "sum": "7ca42bf608cd2f713027fd6073825d094cd0531d67bf6c1a62b1e4dae078c541"
+   },
+   {
+    "name": "latin-forms-f32a386c9d2e-04.bin",
+    "packed": 1895914,
+    "sum": "0190386ff3a01c755b07649895c644ed1f0a8524bf08e4d4cb300f572de6e6c6"
+   },
+   {
+    "name": "latin-forms-f32a386c9d2e-05.bin",
+    "packed": 345758,
+    "sum": "deccd6db616e8db69695f0ca42325aca4b3fc9accf731993bf944c06c99e82ef"
+   }
+  ]
+ }
+]
