@@ -2,7 +2,7 @@
 // to. maintenance/build_phone.py writes in here what there is. A new build is fetched beside the one in use, taking over what hasn't
 // changed, and is used from the next start on: never half of one and half of the other. The dictionaries aren't kept here: they're
 // among the phone's files (worker.js).
-const BUILD = "ff814a9742";
+const BUILD = "07d75f513b";
 const KEEP = {
  "app.js": [
   "sha256-kX8YSJOmyS8wxU+GTAyaCdtipKk0IXNSR4gmIhp7Qz8=",
@@ -105,8 +105,8 @@ const KEEP = {
   22842
  ],
  "texts.js": [
-  "sha256-KwUxKqs52ijGUrLS44AbtG1CKsvmeAVbSrjT0OvTyno=",
-  6098
+  "sha256-GjNshNONWqy4KBNMUSHeG3guJ272Rxx655edEDGSZFc=",
+  6135
  ],
  "theme.js": [
   "sha256-xnCvBVGoTNWUk+TYDvLbxOl1LSgLOkbZkcE3MiDoexk=",

@@ -47,7 +47,7 @@ export function texts() {
   }), app.ready && !its().length && el('p.lead', {}, 'There are none here yet.'));
   draw();
   return { title: 'Texts', page: [app.top('Texts'), el('p.lead', {}, 'Each comes with its words looked up, and its English translation, where there is one. After that it needs no internet.'), list,
-    el('p.small', {}, 'From the Perseus Digital Library. The translations are fetched from its collection on GitHub.')], again: draw };
+    el('p.small', {}, 'From the Perseus Digital Library and First Thousand Years of Greek. The translations are fetched from their collections on GitHub.')], again: draw };
 }
 
 function text(first) {
