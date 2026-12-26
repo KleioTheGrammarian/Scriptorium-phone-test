@@ -2,7 +2,7 @@
 // to. maintenance/build_phone.py writes in here what there is. A new build is fetched beside the one in use, taking over what hasn't
 // changed, and is used from the next start on: never half of one and half of the other. The dictionaries aren't kept here: they're
 // among the phone's files (worker.js).
-const BUILD = "14048de36b";
+const BUILD = "f57e620104";
 const KEEP = {
  "app.js": [
   "sha256-lV4S9/RI7cKkxltrXYW9d91OttlkzdFKJ34Ddu/dz2Q=",
@@ -41,8 +41,8 @@ const KEEP = {
   436
  ],
  "more.js": [
-  "sha256-fvWKRDIbtzR58OC80WCc36XS6uaGEIJHou3LmmRowvM=",
-  3302
+  "sha256-s5LStVv82/yzHD0W03r6GXeUn3B7HLx9F8f9acheHxI=",
+  3440
  ],
  "mount.js": [
   "sha256-7e65TdUpxmoVOhEQbx5boujkmnVlJmSX+6I8OfJ7n7E=",
@@ -60,41 +60,41 @@ const KEEP = {
   "sha256-o7c+0dETjoM5uagurS6vcR8o1tZhjBoXEtpPoJOxXMo=",
   1834
  ],
+ "python/pyodide-lock.json": [
+  "sha256-XcL8EZEIvBSMdFfchudnW1yH4cr9QgucNMHq73s2wBA=",
+  119077
+ ],
+ "python/pyodide.asm.mjs": [
+  "sha256-IlFLi+aYDiigLIsdY4fOjf5mb8Tt+NVHz/Xc4p/02XI=",
+  1250259
+ ],
+ "python/pyodide.asm.wasm": [
+  "sha256-4U1JzsqbSg4nTqkY86iY3i04gLblVzps/hoiZ+zHAyk=",
+  9597892
+ ],
+ "python/pyodide.mjs": [
+  "sha256-G7jMFPlAWqp81OAMEu3QqFOd6cwCZhjW7lqWY/Nn3HA=",
+  17758
+ ],
+ "python/python_stdlib.zip": [
+  "sha256-K9M5ShRb+75bvJ2darkTaru5hsb+9sFCs6KWIieqXCg=",
+  2545550
+ ],
  "style.css": [
   "sha256-zJ1LZ/euy2846TNjGcL6e03D8w6w86jrz1ntJKNr4qM=",
   7980
  ],
  "theme.js": [
-  "sha256-z0w8/Sd76MqsCkwVqYouJTxn7cbLKK8RS7UbVzmi8jQ=",
-  881
+  "sha256-xnCvBVGoTNWUk+TYDvLbxOl1LSgLOkbZkcE3MiDoexk=",
+  1019
  ],
  "words.js": [
   "sha256-yazDNI0QqytzefLwuNFuQNqNbUKDfrXCtHhrBvyqP7c=",
   10496
  ],
  "worker.js": [
-  "sha256-TUTVuhlPwjEG9+kxm4Xzg90gFJX0C+pZLN2dcNnyGSo=",
-  9446
- ],
- "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide-lock.json": [
-  "sha256-XcL8EZEIvBSMdFfchudnW1yH4cr9QgucNMHq73s2wBA=",
-  119077
- ],
- "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs": [
-  "sha256-IlFLi+aYDiigLIsdY4fOjf5mb8Tt+NVHz/Xc4p/02XI=",
-  1250259
- ],
- "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm": [
-  "sha256-4U1JzsqbSg4nTqkY86iY3i04gLblVzps/hoiZ+zHAyk=",
-  9597892
- ],
- "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs": [
-  "sha256-G7jMFPlAWqp81OAMEu3QqFOd6cwCZhjW7lqWY/Nn3HA=",
-  17758
- ],
- "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/python_stdlib.zip": [
-  "sha256-K9M5ShRb+75bvJ2darkTaru5hsb+9sFCs6KWIieqXCg=",
-  2545550
+  "sha256-YNYJoErVHtgkTfZWLeYEZt47xV6hMxe2Kwk1dU20ECg=",
+  9437
  ],
  "dictionaries/all.json": [
   "sha256-faqnzNCnBz7rbqltD5jEXOUK7cRwXTLI5nPDKvPa5nw=",

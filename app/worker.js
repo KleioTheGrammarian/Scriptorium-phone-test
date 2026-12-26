@@ -4,7 +4,7 @@
 import { Files } from './files.js';
 import { mount } from './mount.js';
 
-const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/', FOLDER = 'scriptorium';
+const PYODIDE = new URL('python/', import.meta.url).href, FOLDER = 'scriptorium';
 const others = new BroadcastChannel('scriptorium'), pause = ms => new Promise(done => setTimeout(done, ms));
 let files, py, seen, ask, goOn, letGo, packs = [], due = 0;
 

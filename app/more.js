@@ -44,7 +44,8 @@ export function about() {
       el('section', {}, el('h2', {}, 'Your data'), el('p.small', {}, 'What you look up stays on your phone. The app sends nothing about you anywhere.')),
       el('section', {}, el('h2', {}, 'Whose work is in it'), app.packs.map(p => el('p.small', { style: { margin: '0 0 .7rem' } },
         el('b', {}, p.title.split(' · ')[0]), `: ${p.credit}. `, link(p.link, p.license))),
-      el('p.small', { style: { margin: '0 0 .7rem' } }, el('b', {}, 'Python'), ': Pyodide and its contributors. ', link('https://pyodide.org', 'Mozilla Public License 2.0')),
+      el('p.small', { style: { margin: '0 0 .7rem' } }, el('b', {}, 'Python'), ': the Python Software Foundation. ', link('https://docs.python.org/3/license.html', 'PSF License'),
+        '. In a browser: Pyodide and its contributors. ', link('https://github.com/pyodide/pyodide', 'Mozilla Public License 2.0')),
       el('p.small', {}, el('b', {}, 'Scriptorium'), ': the Scriptorium authors. ', link(HOME, 'GNU General Public License 3 or later; the source is on GitHub'))),
       el('p.small', {}, `Version ${app.version || kept.get('version', '')}${app.took ? `, started in ${(app.took / 1000).toFixed(1)} s` : ''}`)],
   };

@@ -1,5 +1,7 @@
 // The colours and the size of the text, before anything is drawn, so that nothing flashes. more.js changes them.
 /* exported look */
+if (!isSecureContext && location.protocol === 'http:') location.replace(location.href.replace('http:', 'https:'));      // (it needs it)
+
 const look = {
   had(name, otherwise) { try { return localStorage.getItem(name) ?? otherwise; } catch { return otherwise; } },
   /** Put them on the page: the theme is "dark", "light" or "phone" (as the phone has it), and the size a percentage. */
