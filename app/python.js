@@ -1,13 +1,13 @@
 // The worker with Python (worker.js), as the pages see it.
-const waiting = new Map(), listeners = new Set();
+const waiting = new Map(), listeners = new Set();       // (waiting: by its number, who's told when it's done, when it isn't, and what there is so far)
 let worker, count = 0;
 
 /** Be told what the worker says by itself: { pack }, { here } or { elsewhere }. */
 export function listen(fn) { listeners.add(fn); }
 
 /** Have the worker do something: send('get', { name: 'lsj' }). */
-export function send(does, its = {}) {
-  return new Promise((done, no) => { waiting.set(++count, [done, no]); worker.postMessage({ id: count, does, ...its }); });
+export function send(does, its = {}, told = null) {
+  return new Promise((done, no) => { waiting.set(++count, [done, no, told]); worker.postMessage({ id: count, does, ...its }); });
 }
 
 /** Start it. `take`: even if another window has the files. */
@@ -17,7 +17,8 @@ export function begin(take = false) {
   worker = new Worker('worker.js', { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.id === undefined) { for (const fn of listeners) fn(data); return; }
-    const [done, no] = waiting.get(data.id) ?? [];
+    const [done, no, told] = waiting.get(data.id) ?? [];
+    if (data.sofar !== undefined) { told?.(data.sofar); return; }
     waiting.delete(data.id);
     if (data.no) no?.(Object.assign(new Error(data.no.message), { name: data.no.name })); else done?.(data.ok);
   };
@@ -35,6 +36,9 @@ export async function ask(what, its = {}, keep = false) {
   if (key) { known.set(key, answer); if (known.size > 60) known.delete(known.keys().next().value); }
   return answer;
 }
+
+/** Ask something that takes a while. told: called with what's been found so far. */
+export const asking = (what, its, told) => send('ask', { what, its }, told);
 
 /** The dictionaries aren't what they were. */
 export function forget() { known.clear(); }

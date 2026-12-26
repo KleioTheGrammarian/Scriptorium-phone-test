@@ -34,9 +34,11 @@ others.onmessage = ({ data }) => {
 };
 
 const text = name => { const f = files.find(name), b = new Uint8Array(f?.size ?? 0); if (f) files.read(f, b, 0); return new TextDecoder().decode(b); };
-/** A small file of the app's own, as JSON. */
-function list(name) { try { return JSON.parse(text(name)); } catch { return {}; } }
+const lists = {};
+/** A small file of the app's own, as JSON. It's read once, as only the app itself changes it. */
+function list(name) { try { return lists[name] ??= JSON.parse(text(name)); } catch { return {}; } }
 function write(name, its) {
+  delete lists[name];
   const f = files.make(files.root, `${name}.new`);
   files.write(f, new TextEncoder().encode(JSON.stringify(its)), 0);
   files.save(f);
@@ -57,8 +59,9 @@ function beside() {
   if (due) return;
   const wait = goOn();
   if (later.size) {
-    for (const { n, ok, no } of JSON.parse(said())) {
-      const [done, trouble] = later.get(n) ?? [];
+    for (const { n, ok, no, sofar } of JSON.parse(said())) {
+      const [done, trouble, told] = later.get(n) ?? [];
+      if (sofar !== undefined) { told?.(sofar); continue; }
       later.delete(n);
       if (no) trouble?.(new Error(no)); else done?.(ok);
     }
@@ -70,9 +73,9 @@ function beside() {
 /** Ask the core something, whose answer is there at once. */
 function asked(what, its = {}) { return JSON.parse(ask(what, JSON.stringify(its))); }
 
-/** The same, and wait for it if it's answered in small steps. */
-async function answered(what, its = {}) {
-  const answer = asked(what, its), wait = answer?.later && new Promise((done, no) => later.set(answer.later, [done, no]));
+/** The same, and wait for it if it's answered in small steps. told: called with what's been found so far. */
+async function answered(what, its = {}, told = null) {
+  const answer = asked(what, its), wait = answer?.later && new Promise((done, no) => later.set(answer.later, [done, no, told]));
   beside();
   await files.settle();
   return wait || answer;
@@ -82,30 +85,73 @@ async function answered(what, its = {}) {
 const queue = [], stopped = new Set();
 let busy = false;
 
+/** The ready-made texts, whose list is short, as packs like the others. */
+function textPacks({ part, same, texts }) {
+  return texts.map(([urn, title, about, n, version, size, words, english, parts]) => {
+    const name = urn.split(':').at(-1), [credit, license, link] = same[n];
+    return { name, kind: 'text', lang: urn.includes(':latinLit:') ? 'la' : 'grc', file: `text-${name}.db`, title, about, credit, license, link, version, size, part,
+      packed: parts.reduce((n, p) => n + p[0], 0), urn, words, english: !!english,
+      parts: parts.map(([packed, sum], k) => ({ name: `${name}-${version}-${String(k + 1).padStart(2, '0')}.bin`, packed, sum })) };
+  });
+}
+
 /** What there is of a pack here: how much of it has come, and whether it's all there and the newest. */
 function state(pack) {
   const have = list('packs.json')[pack.name], coming = list('coming.json')[pack.name], part = coming?.version === pack.version ? coming.done : 0;
-  const { name, lang, title, about, credit, license, link, size, packed, kind = 'dictionary', urn, words, english } = pack;
+  const { name, lang, title, about, credit, license, link, size, packed, kind, urn, words, english } = pack;
   return { name, lang, title, about, credit, license, link, size, packed, kind, urn, words, english, here: !!have, old: !!have && have !== pack.version,
     came: pack.parts.slice(0, part).reduce((n, p) => n + p.packed, 0), coming: queue.includes(pack) };
 }
 
-/** Download a text's translation from its collection on GitHub, if it isn't here. */
-async function inEnglish(urn) {
-  const its = await answered('translation', { urn, page: 0 });
-  if (!its.get) return;
-  if (!/^https:\/\/raw\.githubusercontent\.com\/(PerseusDL|OpenGreekAndLatin)\//.test(its.get)) throw new Error('that’s no collection of texts');
-  const r = await fetch(its.get);
-  if (!r.ok) throw new Error(`${its.name}: ${r.status}`);
-  const b = new Uint8Array(await r.arrayBuffer()), [folder, name] = its.to.split('/'), up = files.find(folder) ?? files.makeFolder(files.root, folder);
-  if (up.folder.has(name)) return;
+/** Download a file from one of the collections of texts on GitHub, and put it where it's wanted ("coming.xml", or in a folder). */
+async function collected({ get, to }) {
+  if (!/^https:\/\/raw\.githubusercontent\.com\/(PerseusDL|OpenGreekAndLatin)\//.test(get)) throw new Error('that’s no collection of texts');
+  let r;
+  try { r = await fetch(get); } catch { throw new Error('It has to be downloaded once, and that needs the internet.'); }
+  if (!r.ok) throw new Error(`The collection doesn’t have it any more (${r.status}).`);
+  const b = new Uint8Array(await r.arrayBuffer()), [name, folder] = to.split('/').reverse();
+  if (!files) return;
+  const up = !folder ? files.root : files.find(folder) ?? files.makeFolder(files.root, folder);
+  if (up.folder.has(name)) { files.remove(up.folder.get(name)); seen.changed(to); }
   const f = files.make(up, name);
   files.write(f, b, 0);
   files.save(f);
   await files.settle();
 }
 
-const news = (pack, more = {}) => postMessage({ pack: { ...state(pack), ...more } });
+/** Download a text's translation, if it isn't here. */
+async function inEnglish(urn) {
+  const its = await answered('translation', { urn, page: 0 });
+  if (its.get) await collected(its);
+}
+
+/** Tell the page how a download is getting on, or a text that the phone reads by itself. */
+const news = (its, more = {}) => postMessage(its.kind === 'read' ? { reading: { urn: its.urn, title: its.title, coming: queue.includes(its), far: 0, ...more } }
+  : { pack: { ...state(its), ...more } });
+
+/** A text that nobody has read for the phone, or one of your own: the phone reads it itself. */
+async function readHere(its) {
+  const { urn, mine } = its, told = more => ({ far = 0 } = {}) => news(its, { far: more + (1 - more) * far });
+  news(its, { far: 0.02 });
+  if (mine) await answered('read_own', { urn }, told(0));
+  else {
+    const where = asked('where', { urn });
+    await collected(where);
+    await answered('read_in', { urn, file: where.to }, told(0.1));
+    if (!files) return;
+    files.remove(files.find(where.to));
+    seen.changed(where.to);
+  }
+  await files.settle();
+  postMessage({ texts: urn });
+  if (!mine) inEnglish(urn).catch(() => { /* (there may be none) */ });
+}
+
+/** Read your own texts that haven't been read yet: the app was closed before that, or your cards came from a computer. */
+function readUnread() {
+  for (const t of asked('unread')) if (!queue.some(x => x.urn === t.urn)) queue.push({ kind: 'read', name: t.urn, mine: true, ...t });
+  if (queue.length) downloads();
+}
 
 /** One part of a pack, whole and right, however often it takes. */
 async function part(pack, p, came) {
@@ -158,7 +204,14 @@ async function get(pack) {
   seen.changed(pack.file);
   if (pack.kind === 'text') return takeIn(pack);
   await itsHere(pack);
+  itsThere(pack);
+}
+
+/** A dictionary, or a list of texts, is here now, or gone. */
+function itsThere(pack) {
+  if (pack.kind === 'catalogue') { asked('catalogue_came', { lang: pack.lang }); postMessage({ catalogue: pack.lang }); return; }
   postMessage({ here: asked('came', { lang: pack.lang }).here });
+  readUnread();
 }
 
 async function itsHere(pack) {
@@ -185,7 +238,7 @@ async function downloads() {
   busy = true;
   for (let pack; (pack = queue[0]) && files;) {
     let trouble = '';
-    try { await get(pack); } catch (e) { trouble = e.code === 'ENOSPC' ? 'There’s no room left on the phone.' : e.message; }
+    try { await (pack.kind === 'read' ? readHere(pack) : get(pack)); } catch (e) { trouble = e.code === 'ENOSPC' ? 'There’s no room left on the phone.' : e.message; }
     queue.shift();
     stopped.delete(pack.name);
     if (files) { await files.settle(); news(pack, { trouble }); }
@@ -199,17 +252,29 @@ const does = {
     const t = performance.now();
     await mine(take);
     const root = await navigator.storage.getDirectory();
-    const listed = Promise.all(['dictionaries', 'texts'].map(x => fetch(`${x}/all.json`).then(r => r.json())));
-    [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)), listed.then(x => x.flat())]);
+    const listed = Promise.all(['dictionaries', 'texts'].map(x => fetch(`${x}/all.json`).then(r => r.json()))).then(([its, texts]) => [...its, ...textPacks(texts)]);
+    [py, files, packs] = await Promise.all([python(), root.getDirectoryHandle(FOLDER, { create: true }).then(d => Files.open(d)), listed]);
     seen = mount(py.FS, files, '/data');
     const phone = py.runPython("from scriptorium.phone.asked import Phone; Phone('/data')");
     [ask, goOn, said] = [phone.ask, phone.go_on, phone.said];
     const { version, here } = asked('start');
     beside();
     await files.settle();
+    if (Object.values(here).some(x => x.length)) readUnread();
     return { version, here, packs: packs.map(state), took: performance.now() - t };
   },
-  ask: ({ what, its }) => answered(what, its),
+  async ask({ what, its, id }) {
+    const answer = await answered(what, its, sofar => postMessage({ id, sofar }));
+    if (what === 'go_back') readUnread();              // (the cards of a computer can have texts of somebody's own with them)
+    return answer;
+  },
+  /** Read a text by the phone itself: one of the catalogue's, or your own. */
+  read({ urn, title, mine = false }) {
+    if (queue.some(x => x.urn === urn && x.kind === 'read')) return;
+    queue.push({ kind: 'read', name: urn, urn, title, mine });
+    news(queue.at(-1));
+    downloads();
+  },
   english: ({ urn }) => inEnglish(urn),
   /** A file of the phone's, to give away. */
   file({ path }) {
@@ -250,15 +315,15 @@ const does = {
     if (pack.kind === 'text') asked('remove', { urn: pack.urn });
     if (f) { files.remove(f); seen.changed(pack.file); }
     write('packs.json', { ...list('packs.json'), [name]: undefined });
-    if (pack.kind !== 'text') asked('came', { lang: pack.lang });
     await files.settle();
     news(pack);
+    if (pack.kind !== 'text') itsThere(pack);
     if (pack.kind === 'text') postMessage({ texts: pack.urn, gone: true });
   },
   async room() { return { ...await navigator.storage.estimate(), kept: await navigator.storage.persisted() }; },
 };
 
 self.onmessage = async ({ data: { id, does: what, ...its } }) => {
-  try { postMessage({ id, ok: await does[what](its) }); }
+  try { postMessage({ id, ok: await does[what]({ ...its, id }) }); }
   catch (e) { postMessage({ id, no: { name: e.name, message: String(e?.message || e).trim().split('\n').slice(-3).join(' ').slice(-400) } }); }
 };

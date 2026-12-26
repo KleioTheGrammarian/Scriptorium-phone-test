@@ -1,12 +1,12 @@
-// The texts: those on the phone, getting more, and what's been saved from them.
+// The texts on the phone, and what's been saved from them. The Library has all the others (library.js).
 import { app } from './app.js';
 import { doing } from './cards.js';
-import { coming, get, sure } from './packs.js';
-import { el, fill, icon, kept, size } from './parts.js';
-import { ask, send } from './python.js';
+import { words } from './library.js';
+import { coming, sure } from './packs.js';
+import { el, fill, icon, kept } from './parts.js';
+import { ask } from './python.js';
 
-const LANGS = { grc: 'Greek', la: 'Latin' };
-const words = n => n > 9999 ? `${Math.round(n / 1000).toLocaleString('en')},000 words` : `${n.toLocaleString('en')} words`;
+const MANY = 8;                                        // texts on the phone, from which on there's a field to find one
 
 /** What was read last, to go on with: for the first page too. It's remembered, as Python isn't there yet when that's drawn. */
 export function goOn() {
@@ -16,18 +16,22 @@ export function goOn() {
 }
 
 export function read() {
-  const top = app.top('Read', false), body = el('div'), more = el('button', { onclick: () => app.go({ at: 'texts' }) }, 'Get texts');
+  const top = app.top('Read', false), body = el('div'), to = (at, name, what = 'button') => el(what, { onclick: () => app.go({ at }) }, name);
   const again = async () => {
     if (!app.ready) { fill(body, goOn(), el('p.small', {}, 'One moment…')); return; }
     try {
       const its = await ask('shelf');
       if (!its.length) {
         fill(body, el('p.lead', {}, 'Read Greek and Latin with every word to tap: what it means, what form it is, and a card for it.'), coming(),
-          el('button.primary', { onclick: () => app.go({ at: 'texts' }) }, 'Choose a text'));
+          el('div.row.actions', {}, to('library', 'Choose a text', 'button.primary'), to('own', 'Add your own')));
         return;
       }
-      fill(body, its[0].read ? goOn() : null, coming(), el('section', {}, el('h2', {}, 'On this phone'), el('ul.list', {}, its.map(row))),
-        el('div.row.actions', {}, more, el('button', { onclick: () => app.go({ at: 'saved' }) }, 'Quotes and marks')));
+      const list = el('ul.list', {}, its.map(row)), find = its.length >= MANY && el('input', { type: 'search', 'aria-label': 'Find one of them', placeholder: 'Find one of them', autocomplete: 'off', oninput: e => {
+        const text = e.target.value.trim().toLowerCase();
+        fill(list, its.filter(t => `${t.author} ${t.title}`.toLowerCase().includes(text)).map(row));
+      } });
+      fill(body, its[0].read ? goOn() : null, el('div.row.actions', {}, to('library', 'Library', 'button.primary'), to('search', 'Search'), to('saved', 'Quotes and marks'), to('own', 'Add your own')),
+        coming(), el('section', {}, el('h2', {}, 'On this phone'), find && el('div.beneath', {}, find), list));
       app.settled();
     } catch (e) { fill(body, app.trouble(e)); }
   };
@@ -35,43 +39,9 @@ export function read() {
   return { title: 'Read', page: [top, body], again };
 }
 
-const row = t => el('li', {}, el('button.places', { onclick: () => app.go({ at: 'reader', urn: t.urn }) },
-  el('span', {}, el('div.word', {}, t.title), el('div.small', {}, `${t.author} · ${t.language} · ${words(t.words)}${t.done ? ` · ${t.done} finished` : ''}`)), icon('on')));
-
-/** All the texts there are to download. */
-export function texts() {
-  const list = el('div'), its = () => app.packs.filter(p => p.kind === 'text');
-  const draw = () => fill(list, !app.ready && el('p.small', {}, 'One moment…'), app.ready && Object.entries(LANGS).map(([lang, name]) => {
-    const some = its().filter(p => p.lang === lang);
-    return some.length > 0 && el('section', {}, el('h2', {}, name), el('div', {}, some.map(text)));
-  }), app.ready && !its().length && el('p.lead', {}, 'There are none here yet.'));
-  draw();
-  return { title: 'Texts', page: [app.top('Texts'), el('p.lead', {}, 'Each comes with its words looked up, and its English translation, where there is one. After that it needs no internet.'), list,
-    el('p.small', {}, 'From the Perseus Digital Library and First Thousand Years of Greek. The translations are fetched from their collections on GitHub.')], again: draw };
-}
-
-function text(first) {
-  const box = el('div.pack', { 'data-pack': first.name });
-  let drawn = '';
-  const draw = () => {
-    const p = app.packs.find(x => x.name === first.name), now = [p.here, p.old, p.coming, p.putting, p.trouble].join(), bar = box.querySelector('progress');
-    if (now === drawn && bar) { bar.value = p.came / p.packed; return; }
-    if (now === drawn) return;
-    drawn = now;
-    fill(box, el('div.text', {}, el('div', {}, el('div.word', {}, p.title), el('div.small', {}, `${p.about} · ${words(p.words)}${p.english ? '' : ' · no translation'}`)), button(p)),
-      p.coming && el('progress', { value: p.came / p.packed, 'aria-label': `Downloading ${p.title}` }), p.trouble && el('p.small.wrong', {}, p.trouble));
-  };
-  draw();
-  app.watch(box, draw);
-  return box;
-}
-
-function button(p) {
-  if (p.coming) return el('span.small', {}, p.putting ? 'Putting it in…' : 'Coming…');
-  if (!p.here || p.old) return el('button', { 'aria-label': `Download ${p.title}, ${size(p.packed)}`, onclick: get(p.name) }, p.old ? 'Update' : size(p.packed));
-  return el('div.row', {}, el('button.primary', { 'aria-label': `Read ${p.title}`, onclick: () => app.go({ at: 'reader', urn: p.urn }) }, 'Read'),
-    el('button.icon', { 'aria-label': `Delete ${p.title} from the phone`, onclick: e => { const b = e.currentTarget; sure(b, () => doing(b, () => send('remove', { name: p.name })), 'Delete?'); } }, '✕'));
-}
+const row = t => el('li.mine', {}, el('button.places', { onclick: () => app.go({ at: 'reader', urn: t.urn }) },
+  el('span', {}, el('div.word', {}, t.title), el('div.small', {}, `${t.author} · ${t.language} · ${words(t.words)}${t.done ? ` · ${t.done} finished` : ''}`))),
+  el('button.icon', { 'aria-label': `About ${t.title}`, onclick: () => app.go({ at: 'text', urn: t.urn, title: t.title }) }, icon('about')));
 
 /** Your quotes, highlights and notes, from every text. */
 export function saved() {

@@ -1,18 +1,22 @@
 // The app: its five parts, going from page to page and back, and what's said at the top about downloads and new versions.
 import { card, catchup, deck, duty, rules, stats, train } from './cards.js';
 import { copies, daysSince } from './copies.js';
+import { authors, learn, library, set, text, works } from './library.js';
 import { more, about, looks } from './more.js';
+import { own } from './own.js';
 import { coming, packs, together } from './packs.js';
 import { el, fill, icon, kept } from './parts.js';
 import { ask, begin, forget, listen, send } from './python.js';
 import { reader } from './reader.js';
 import { review } from './review.js';
-import { goOn, read, saved, texts } from './texts.js';
+import { search, places } from './search.js';
+import { goOn, read, saved } from './texts.js';
+import { rare, uses } from './uses.js';
 import { entry, find, lately } from './words.js';
 
 const TABS = { today: 'Today', read: 'Read', train: 'Train', notes: 'Notes', more: 'More' };
 const PAGES = {
-  today, read, reader, texts, saved, train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
+  today, read, reader, saved, library, texts: library, authors, works, set, text, learn, search, places, uses, rare, own, train, notes: () => soon('notes'), more, find, entry, packs, looks, about, review, deck, card, stats, catchup, rules, copies,
 };
 const SOON = {
   notes: ['Notes', 'Your notes and graphs will be here.'],
@@ -26,6 +30,7 @@ let onTop = null, returning = false;                   // what closes the thing 
 /** What the pages share. */
 export const app = {
   here: { grc: [], la: [] }, packs: [], version: '', ready: false, begun: null, day: null,
+  readings: new Map(),                                 // the texts that the phone is reading by itself, by urn: { far, coming, trouble }
 
   /** Go to a page. The one before is there again with the phone's own way back. */
   go(state) {
@@ -49,6 +54,8 @@ export const app = {
   swap(state) { history.replaceState({ tab: now.tab, deep: now.deep, ...state }, ''); show(history.state); },
   /** Go back to the page before, or to the first of this part. */
   leave() { if (now.deep) history.back(); else app.swap({ at: now.tab ?? 'today' }); },
+  /** A text isn't on the phone any more. */
+  gone(urn) { if (kept.get('reading', null)?.urn === urn) kept.set('reading', null); },
   /** What there is to do today has changed. */
   setDay(day) { app.day = day; if (['today', 'train'].includes(now.at)) redraw(); },
   async dayNow() { if (app.ready) app.day = await ask('today'); },
@@ -131,7 +138,7 @@ function today() {
     out.push(el('div.card', {}, el('h2', {}, 'Learn words with cards'), el('p', {}, 'Start with the commonest ones, or bring your cards from the computer.'),
       el('button', { onclick: () => tab('train') }, 'Begin')));
   }
-  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. More texts, and notes, come next.'));
+  if (app.ready && !none) out.push(el('p.small', {}, 'The phone app is still being built. Keeping it in step with your computer comes next, and then practice and notes.'));
   return { title: 'Scriptorium', page: out };
 }
 
@@ -193,11 +200,11 @@ async function start(take = false) {
   }
 }
 
-listen(({ pack: its, here, elsewhere, texts, gone }) => {
-  if (texts !== undefined) {                           // (one has come, or gone)
-    if (gone && kept.get('reading', null)?.urn === texts) kept.set('reading', null);
-    if (['read', 'today'].includes(now.at)) redraw();
-  }
+listen(({ pack: its, here, elsewhere, texts, gone, reading, catalogue }) => {
+  if (gone) app.gone(texts);
+  if (reading) app.readings.set(reading.urn, reading);
+  if (texts !== undefined) app.readings.delete(texts);
+  if (texts !== undefined && ['read', 'today', 'set', 'text'].includes(now.at) || catalogue && ['library', 'texts'].includes(now.at)) redraw();
   if (its) app.packs = app.packs.map(p => p.name === its.name ? its : p);
   if (here) { app.here = here; kept.set('here', here); forget(); if (now.at !== 'packs') redraw(); }                 // (that one changes by itself)
   if (elsewhere) { app.ready = false; app.say('Scriptorium is open in another window now.', el('button', { onclick: () => start(true) }, 'Use it here')); }

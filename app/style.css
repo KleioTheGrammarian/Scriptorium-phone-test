@@ -245,6 +245,24 @@ select { font: 1rem var(--sans); min-height: 2.6rem; background: var(--surface);
 [data-q=short]::before { height: .24em; border: 2px solid var(--text); border-top: 0; border-radius: 0 0 .3em .3em; }
 [data-q=either]::before { content: '×'; font: .75em/1 var(--sans); text-align: center; top: .1em; }
 
+/* the Library, and searching */
+.beneath { margin: .6rem 0 1.2rem; }
+.list .places .good, .list .places > .small { flex: none; }
+main ul + .actions { margin-top: 1rem; }
+.own { font-size: 1.3rem; margin: 0 0 .5rem; }
+.list .mine { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .list .mine button { border: 0; } .mine .icon { width: 2.75rem; flex: none; display: grid; }
+.part { margin: 0 0 .4rem; } .part .row { flex-wrap: nowrap; }
+.part input[type=search] { flex: 1; }
+.asked { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0 0 .6rem; } .asked select { width: 100%; }
+.near { margin: 0 0 1rem; } .near .tick { padding: 0; }
+.part .tick input { flex: none; }
+form .choice { margin: 0 0 .9rem; }
+.first { margin: 0 0 1rem; }
+.relatives { font-size: 1.15rem; line-height: 1.9; } .relatives .plain { min-height: 0; padding: .1rem .35rem .1rem 0; font: 400 1.15rem/1.5 var(--serif); }
+.answers .use { grid-template-columns: 1fr auto; }
+.begin { font: 1.1rem/1.6 var(--serif); margin: .4rem 0 1.2rem; padding-left: .8rem; border-left: 4px solid var(--line); } .begin p { margin: 0 0 .2rem; }
+.stuck { position: sticky; bottom: calc(var(--tabs) + .2rem); background: var(--bg); padding: .6rem 0; }
+
 /* writing */
 input[type=text], textarea {
   font: 1.15rem/1.4 var(--serif); width: 100%; min-height: 3rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 0;
@@ -295,7 +313,6 @@ main p.small + button, main ul + button { margin-top: .9rem; }
 .pack p { margin: .15rem 0 .6rem; color: var(--text-dim); }
 .pack p.small { color: var(--muted); }
 .pack progress { margin: .2rem 0 .5rem; }
-.text { display: flex; align-items: center; gap: .8rem; } .text > :first-child { flex: 1; } .text > :last-child { flex: none; } .text .word { font-size: 1.2rem; }
 .setting { margin: 0 0 1.4rem; }
 .setting h2 { margin: 0 0 .5rem; }
 

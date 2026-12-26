@@ -152,7 +152,7 @@ function drawn(its, state, inside = false) {
       app.go(got.have ? { at: 'card', card: got.have } : { at: 'card', ...got });
     } catch (x) { app.say(x.message); }
     e.target.disabled = false;
-  } }, 'Make a card')));
+  } }, 'Make a card'), el('button', { onclick: () => app.go({ at: 'uses', word: its.entries[0].head }) }, 'Family and use')));
   for (const e of its.entries) {
     const parts = e.senses.map((s, i) => el('div.sense', { style: { '--deep': Math.min(s.level, 3) } },
       s.label && el('span.n', {}, s.label), text(s.runs, its.lang, !i)));

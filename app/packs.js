@@ -38,9 +38,10 @@ export function together(title, about, names) {
 /** What's coming now, while there's something to do already. */
 export function coming() {
   const box = el('div'), draw = () => {
-    const its = app.packs.filter(p => p.coming);
-    fill(box, its.length > 0 && el('div.card', {}, its.map(p => [el('p', {}, `${p.title.split(' · ')[0]} is coming: `, far(p)),
-      el('progress', { value: p.came / p.packed, 'aria-label': p.title })])));
+    const its = [...app.packs.filter(p => p.coming).map(p => [p.title.split(' · ')[0], p.putting ? 'is being put in your library' : ['is coming: ', far(p)], p.came / p.packed]),
+      ...[...app.readings.values()].filter(r => r.coming).map(r => [r.title, 'is being read by your phone', r.far])];
+    fill(box, its.length > 0 && el('div.card', {}, its.slice(0, 3).map(([title, what, far]) => [el('p', {}, `${title} `, what), el('progress', { value: far, 'aria-label': title })]),
+      its.length > 3 && el('p.small', {}, `And ${its.length - 3} more after that.`)));
   };
   draw();
   app.watch(box, draw);

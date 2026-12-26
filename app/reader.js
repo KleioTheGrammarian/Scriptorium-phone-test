@@ -285,6 +285,7 @@ export function reader(state) {
       el('button.plain', { onclick: e => doing(e.target, async () => { await ask('unmark', { mark: its.mark.id }); await refresh(); await tap(its.p, its.s); }) }, 'Take it off')),
     el('div.row', {}, its.can && el('button.primary', { onclick: e => doing(e.target, add) }, 'Add a card'), its.card > 0 && el('button', { onclick: () => app.go({ at: 'card', card: its.card }) }, 'Its card'),
       el('button', { onclick: high(box => into(box, its.head)) }, 'Dictionary'), page.translated && el('button', { onclick: high(passage) }, 'In English'),
+      its.level !== null && el('button', { onclick: () => app.go({ at: 'places', urn: page.urn, p: its.p, s: its.s }) }, 'In your texts'),
       el('button', { onclick: high(others) }, 'Not right?'), swatches(color => doing(sheet.querySelector('.swatches'), () => colour(color)), its.mark?.color)), more);
   }
 
@@ -397,6 +398,7 @@ export function reader(state) {
     const now = its.parts.findLastIndex(p => p.page <= page.page), at = book ?? now, part = its.parts[at], end = its.parts[at + 1]?.page ?? its.labels.length;
     const pages = its.labels.map((label, n) => [label, n]).slice(part?.page ?? 0, part ? end : undefined);
     open(el('div.r-head', {}, el('b', {}, page.title), el('button.icon', { 'aria-label': 'Close', onclick: close }, icon('close'))), field, found,
+      el('div.row', {}, el('button.plain', { onclick: () => app.go({ at: 'learn', urn: page.urn, part: its.parts[at]?.name }) }, 'Words to learn'), el('button.plain', { onclick: () => app.go({ at: 'text', urn: page.urn, title: page.title }) }, 'About this text')),
       its.parts.length > 0 && el('div.books', {}, its.parts.map((p, i) => el('button', { 'aria-pressed': String(i === at), onclick: () => contents(i) }, p.name))),
       el('ul.list.pages', {}, pages.map(([label, n]) => el('li', {}, el('button', { 'aria-current': n === page.page ? 'page' : null, onclick: () => jump(n) }, label, its.done[n] && el('span.good', {}, ' ✓'))))));
     sheet.classList.add('high');
@@ -437,7 +439,7 @@ export function reader(state) {
     if (!app.ready || page) { if (page) refresh().catch(() => {}); return; }
     try {
       by = await ask('colors');
-      await show(state.page ?? -1);
+      await show(state.page ?? (state.part ? (await ask('contents', { urn: state.urn })).parts.find(p => p.name === state.part)?.page : undefined) ?? -1);
       if (state.tapped) { jump(page.page, state.tapped); app.remember({ tapped: null }); }
       const known = Math.round((await ask('known', { urn: state.urn })).cards), last = kept.get('reading', {});
       kept.set('known', { ...kept.get('known', {}), [state.urn]: known });

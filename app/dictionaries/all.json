@@ -1,6 +1,7 @@
 [
  {
   "name": "lsj",
+  "kind": "dictionary",
   "lang": "grc",
   "file": "lexicon-lsj.db",
   "title": "LSJ · A Greek–English Lexicon",
@@ -82,6 +83,7 @@
  },
  {
   "name": "greek-forms",
+  "kind": "dictionary",
   "lang": "grc",
   "file": "morph.db",
   "title": "Greek word forms",
@@ -208,6 +210,7 @@
  },
  {
   "name": "lewis",
+  "kind": "dictionary",
   "lang": "la",
   "file": "latin-lewis.db",
   "title": "Lewis · An Elementary Latin Dictionary",
@@ -234,6 +237,7 @@
  },
  {
   "name": "ls",
+  "kind": "dictionary",
   "lang": "la",
   "file": "latin-ls.db",
   "title": "Lewis & Short · A Latin Dictionary",
@@ -285,6 +289,7 @@
  },
  {
   "name": "latin-forms",
+  "kind": "dictionary",
   "lang": "la",
   "file": "latin-words.db",
   "title": "Latin word forms",
@@ -321,6 +326,60 @@
     "name": "latin-forms-f32a386c9d2e-05.bin",
     "packed": 345758,
     "sum": "deccd6db616e8db69695f0ca42325aca4b3fc9accf731993bf944c06c99e82ef"
+   }
+  ]
+ },
+ {
+  "name": "catalogue-grc",
+  "kind": "catalogue",
+  "lang": "grc",
+  "file": "catalogue-grc.db",
+  "title": "List of Greek texts",
+  "about": "Every text there is, with how often each word comes in it, to say how much of it you’d know; and how often each spelling is which word, to read texts with that nobody has read for the phone.",
+  "credit": "Perseus Digital Library; First Thousand Years of Greek; the spellings from OdyCy, Center for Humanities Computing, Aarhus University (MIT)",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "16d79db0166a",
+  "size": 10301440,
+  "part": 4194304,
+  "packed": 3957896,
+  "parts": [
+   {
+    "name": "catalogue-grc-16d79db0166a-01.bin",
+    "packed": 2569794,
+    "sum": "f4bc607a714ed3037794e54066482e84e7344d73ddd86e43659e7d8ef119990b"
+   },
+   {
+    "name": "catalogue-grc-16d79db0166a-02.bin",
+    "packed": 1011882,
+    "sum": "ca1cab99c81f83d0ae3d96b30f9370ccb2692008c5fd72e9d54bae83ba32c215"
+   },
+   {
+    "name": "catalogue-grc-16d79db0166a-03.bin",
+    "packed": 376220,
+    "sum": "4418426d4a1c8e5d761986dd18cd78afef0e038d716dee498df73dbef2484ae7"
+   }
+  ]
+ },
+ {
+  "name": "catalogue-la",
+  "kind": "catalogue",
+  "lang": "la",
+  "file": "catalogue-la.db",
+  "title": "List of Latin texts",
+  "about": "Every text there is, with how often each word comes in it, to say how much of it you’d know.",
+  "credit": "Perseus Digital Library, Tufts University",
+  "license": "Creative Commons Attribution-ShareAlike 4.0",
+  "link": "https://github.com/PerseusDL",
+  "version": "cff6e72c072a",
+  "size": 1376256,
+  "part": 4194304,
+  "packed": 797202,
+  "parts": [
+   {
+    "name": "catalogue-la-cff6e72c072a-01.bin",
+    "packed": 797202,
+    "sum": "fdaa4c293e7a751578259eb37f7b871fcef671abfa5b37d5c5c9f3beb5107d5f"
    }
   ]
  }
